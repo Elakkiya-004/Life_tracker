@@ -19,6 +19,7 @@ import { FinanceView } from '../../views/FinanceView';
 import { HealthProtocolView } from '../../views/HealthProtocolView';
 import { SoupsView } from '../../views/SoupsView';
 import { ExerciseView } from '../../views/ExerciseView';
+import { ProductAnalyserView } from '../../views/ProductAnalyserView';
 import { AnalyticsView } from '../../views/AnalyticsView';
 import { SettingsView } from '../../views/SettingsView';
 
@@ -55,6 +56,8 @@ export const Layout = () => {
       workout: 'protocol',
       workouts: 'protocol',
       fitness: 'protocol',
+      'product-analyser': 'protocol',
+      'product-analyzer': 'protocol',
       roadmap: 'roadmap',
       career: 'roadmap',
       watchlists: 'watchlists',
@@ -99,6 +102,9 @@ export const Layout = () => {
       case 'workouts':
       case 'fitness':
         return <ExerciseView />;
+      case 'product-analyser':
+      case 'product-analyzer':
+        return <ProductAnalyserView />;
       case 'finance':
       case 'budget':
         return <FinanceView />;

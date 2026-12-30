@@ -16,7 +16,8 @@ import {
   TrendingUp,
   Heart,
   RotateCcw,
-  Check
+  Check,
+  CheckSquare
 } from 'lucide-react';
 import { 
   WORKOUT_DAYS, 
@@ -36,7 +37,9 @@ export const WorkoutSection = () => {
     toggleHabit,
     workoutHistory = [],
     addWorkoutRecord,
-    deleteWorkoutRecord
+    deleteWorkoutRecord,
+    logWorkoutToDailyHabits,
+    setActiveTab
   } = useApp();
 
   // Determine current day of week (0 = Sunday, 1 = Monday, ...)
@@ -48,58 +51,57 @@ export const WorkoutSection = () => {
   const [selectedProgressionWeek, setSelectedProgressionWeek] = useState(3); // Default Week 3 (40/20)
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [successToast, setSuccessToast] = useState(null);
+
+  const showSuccessToast = (msg) => {
+    setSuccessToast(msg);
+    setTimeout(() => setSuccessToast(null), 4500);
+  };
 
   const currentDayPlan = WORKOUT_DAYS[selectedDayKey] || WORKOUT_DAYS.monday;
   const currentProgression = WORKOUT_PROGRESSIONS.find(p => p.week === selectedProgressionWeek) || WORKOUT_PROGRESSIONS[2];
 
-  // Sync logged workout into active daily tasks (Habits)
-  const syncWorkoutToHabits = (record) => {
-    try {
-      const currentList = Array.isArray(habits) ? habits : [];
-      const workoutTitle = (record.dayTitle || currentDayPlan.title || 'Workout').toLowerCase();
-      const dayName = (currentDayPlan.name || '').toLowerCase();
-      
-      const existing = currentList.find(h => {
-        if (!h || !h.name) return false;
-        const hClean = h.name.toLowerCase();
-        return (
-          hClean.includes(workoutTitle) || 
-          hClean.includes(dayName) || 
-          (h.category === 'Workout' && (hClean.includes('workout') || hClean.includes('exercise')))
-        );
-      });
+  // Check if today's workout has been completed & logged
+  const todayWorkoutRecord = useMemo(() => {
+    return (workoutHistory || []).find(r => {
+      if (!r) return false;
+      if (r.date && r.date.startsWith(todayStr)) return true;
+      if (r.dateStr === todayStr) return true;
+      try {
+        const iso = new Date(r.date).toISOString().split('T')[0];
+        if (iso === todayStr) return true;
+      } catch {}
+      return false;
+    });
+  }, [workoutHistory, todayStr]);
 
-      if (existing) {
-        if (!existing.completedDates?.includes(todayStr) && toggleHabit) {
-          toggleHabit(existing.id, todayStr);
-        }
-      } else if (addHabit) {
-        addHabit({
-          name: `${currentDayPlan.icon || '💪'} ${currentDayPlan.name} Workout: ${record.dayTitle || currentDayPlan.title} (20 min)`,
-          category: 'Workout',
-          timeOfDay: 'Evening',
-          icon: 'Dumbbell',
-          color: currentDayPlan.accentColor || '#3b82f6',
-          frequency: 'daily',
-          targetDays: 6,
-          completedDates: [todayStr],
-          streak: 1,
-        });
-      }
-    } catch (err) {
-      console.warn('Could not sync workout to habits:', err);
-    }
-  };
+  // Check if any habit corresponding to workout/exercise is ticked for today
+  const exerciseHabitDoneToday = useMemo(() => {
+    return (habits || []).some(h => {
+      if (!h || !h.name || !Array.isArray(h.completedDates)) return false;
+      if (!h.completedDates.includes(todayStr)) return false;
+      const n = h.name.toLowerCase();
+      const c = (h.category || '').toLowerCase();
+      return n.includes('exercise') || n.includes('workout') || n.includes('fitness') || c === 'workout';
+    });
+  }, [habits, todayStr]);
 
-  // Workout completed in player callback
+  const isCompletedToday = Boolean(todayWorkoutRecord || exerciseHabitDoneToday);
+
+  // Workout completed callback (from interactive player or quick log)
   const handleWorkoutCompleted = (record) => {
     if (addWorkoutRecord) {
       addWorkoutRecord(record);
+    } else if (logWorkoutToDailyHabits) {
+      logWorkoutToDailyHabits(record);
     }
-    syncWorkoutToHabits(record);
     try {
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
     } catch {}
+    showSuccessToast({
+      title: 'Workout Successfully Completed! 🎉',
+      detail: `Your ${record.dayTitle || currentDayPlan.title} session has been saved and automatically ticked (✓) in Daily Habits.`
+    });
   };
 
   // Delete history entry
@@ -132,6 +134,17 @@ export const WorkoutSection = () => {
 
   return (
     <div className="workout-section-hub">
+      {/* Floating Success Toast */}
+      {successToast && (
+        <div className="workout-success-toast">
+          <CheckCircle2 size={20} className="text-emerald-400 flex-shrink-0" />
+          <div className="wst-text">
+            <strong>{successToast.title}</strong>
+            <span>{successToast.detail}</span>
+          </div>
+        </div>
+      )}
+
       {/* Interactive Workout Session Player Modal */}
       <WorkoutPlayerModal
         isOpen={isPlayerOpen}
@@ -140,6 +153,41 @@ export const WorkoutSection = () => {
         progression={currentProgression}
         onWorkoutComplete={handleWorkoutCompleted}
       />
+
+      {/* Today's Completed Status Banner */}
+      {isCompletedToday && (
+        <div className="workout-today-status-card card">
+          <div className="wtsc-left">
+            <div className="wtsc-check-badge">
+              <CheckCircle2 size={24} className="text-emerald-400" />
+            </div>
+            <div className="wtsc-info">
+              <div className="wtsc-tags">
+                <span className="badge badge-success">✓ STATUS: SUCCESSFULLY COMPLETED</span>
+                <span className="badge badge-primary">AUTOMATICALLY TICKED IN HABITS</span>
+              </div>
+              <h4 className="wtsc-title">Today's Workout Session Completed & Ticked! 🎉</h4>
+              <p className="wtsc-desc">
+                {todayWorkoutRecord 
+                  ? `${todayWorkoutRecord.dayTitle || currentDayPlan.title} (${todayWorkoutRecord.durationMinutes} min • ~${todayWorkoutRecord.caloriesBurned} kcal) has been logged and marked done (✓) in your Daily Habits.`
+                  : `Your daily exercise session has been recorded and marked done (✓) in today's Daily Habits.`
+                }
+              </p>
+            </div>
+          </div>
+          <div className="wtsc-actions">
+            <button 
+              type="button" 
+              className="btn btn-secondary btn-sm"
+              onClick={() => setActiveTab && setActiveTab('habits')}
+              title="Switch to Daily Habits to view your checkmark"
+            >
+              <CheckSquare size={14} />
+              <span>View Daily Habits</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Section Header Card */}
       <div className="card workout-hub-header">
@@ -170,6 +218,33 @@ export const WorkoutSection = () => {
                 ))}
               </select>
             </div>
+
+            {/* Direct Quick Log & Tick Habit Button */}
+            <button
+              type="button"
+              className={`btn ${isCompletedToday ? 'btn-success' : 'btn-secondary'} btn-quick-tick-habit`}
+              onClick={() => {
+                const manualRecord = {
+                  id: `workout-${Date.now()}`,
+                  date: new Date().toISOString(),
+                  dateStr: todayStr,
+                  dayId: currentDayPlan.id,
+                  dayTitle: currentDayPlan.title,
+                  dayName: currentDayPlan.name,
+                  progressionWeek: selectedProgressionWeek,
+                  durationMinutes: 20,
+                  caloriesBurned: 135,
+                  roundsCompleted: 2,
+                  rating: 5,
+                  notes: 'Completed 20-min low-impact session',
+                };
+                handleWorkoutCompleted(manualRecord);
+              }}
+              title="Log exercise and automatically tick habit for today"
+            >
+              <CheckCircle2 size={16} />
+              <span>{isCompletedToday ? '✓ Completed & Ticked' : 'Log & Tick in Habits'}</span>
+            </button>
 
             <button
               type="button"

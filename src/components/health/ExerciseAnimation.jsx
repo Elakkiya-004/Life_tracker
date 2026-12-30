@@ -1,828 +1,876 @@
 import React, { useState } from 'react';
-import { Info, ChevronDown, ChevronUp, CheckCircle2, ShieldCheck, Flame } from 'lucide-react';
+import { 
+  Info, 
+  ChevronDown, 
+  ChevronUp, 
+  ShieldCheck, 
+  Flame, 
+  Play, 
+  Pause, 
+  RotateCcw, 
+  Zap,
+  Eye
+} from 'lucide-react';
 
 /**
  * Exercise Form Breakdown Database
- * Precise biomechanical cues for every exercise in the workout regime
+ * Clean, crystal-clear instructions for every exercise
  */
 export const EXERCISE_FORM_GUIDES = {
-  squat: {
-    title: 'Controlled Bodyweight Squat',
-    target: 'Quads, Glutes & Core',
-    cadence: '⬇️ Lower 2s (Inhale)  •  ⏸️ Hold 1s  •  ⬆️ Drive 1s (Exhale)',
-    setup: 'Feet shoulder-width apart, toes turned slightly outward (15°). Chest proud and arms forward for balance.',
-    execution: 'Hinge hips backward first like sitting into a sturdy chair. Keep knees tracking in line with your 2nd toe. Lower until thighs are parallel to the floor.',
-    mistake: 'Never let your knees cave inward or heels lift off the gym mat. Keep your weight distributed through mid-foot and heels.',
-    muscles: 'Quads & Glutes'
-  },
-  sumo_squat: {
-    title: 'Wide Sumo Squat',
-    target: 'Inner Thighs (Adductors) & Glutes',
-    cadence: '⬇️ Lower 2s (Inhale)  •  ⏸️ Hold 1s  •  ⬆️ Drive 1s (Exhale)',
-    setup: 'Take a wider stance (1.5x shoulder width) with toes angled outward at 45°.',
-    execution: 'Keep your torso upright and sink straight down, pushing knees wide along toe angle. Squeeze glutes and inner thighs as you rise.',
-    mistake: 'Avoid leaning too far forward. Imagine sliding your back down a smooth wall.',
-    muscles: 'Inner Thighs & Glutes'
-  },
-  squat_reach: {
-    title: 'Squat to Overhead Reach',
-    target: 'Legs, Shoulders & Cardio Stamina',
-    cadence: '⬇️ Squat (Inhale)  •  ⬆️ Stand & Reach (Exhale)',
-    setup: 'Feet shoulder-width, arms relaxed at chest level.',
-    execution: 'Lower into a controlled squat. As you drive up to standing, extend both arms smoothly overhead in a full-body stretch.',
-    mistake: 'Do not arch your lower back when reaching overhead. Keep ribs tucked and core braced.',
-    muscles: 'Legs & Shoulders'
-  },
   bridge: {
-    title: 'Glute Bridge',
-    target: 'Gluteus Maximus, Hamstrings & Lower Back',
-    cadence: '⬆️ Drive Hips 2s (Exhale)  •  ⏸️ Squeeze 1s  •  ⬇️ Lower 2s (Inhale)',
-    setup: 'Lie on your back, knees bent at 90°, feet flat on the floor hip-width apart. Arms resting flat along your sides.',
-    execution: 'Drive through your heels to elevate your hips until your thighs, pelvis, and torso form a straight diagonal line. Squeeze glutes hard at the top.',
-    mistake: 'Do not overarch your lower back at the top. The drive should come from your glutes and hips, not the lumbar spine.',
-    muscles: 'Glutes & Hamstrings'
+    title: 'Glute Bridge (Zero Knee Strain)',
+    target: 'Glutes, Hamstrings & Lower Back',
+    cadence: '⬆️ Drive Hips 2s (Exhale) • ⏸️ Squeeze 1s • ⬇️ Lower 2s (Inhale)',
+    setup: 'Lie flat on your back on the mat. Bend knees comfortably, feet flat on the floor hip-width apart. Rest arms flat by your sides.',
+    execution: 'Press through your heels and squeeze your buttocks firmly to lift hips until your body forms a straight line from shoulders to knees. Hold 1s at top, then lower gently.',
+    mistake: 'Do not arch your lower back. The lifting power must come entirely from squeezing your glutes, not your spine.',
+    muscles: 'Gluteus Maximus (Largest Calorie Burner)',
+    kneeBenefit: '100% floor supported. Zero compression on kneecaps; completely replaces squats safely.'
   },
-  lunge: {
-    title: 'Controlled Reverse Lunge',
-    target: 'Quadriceps, Glutes & Balance',
-    cadence: '⬇️ Step Back & Lower (Inhale)  •  ⏸️ Pause  •  ⬆️ Step Together (Exhale)',
-    setup: 'Stand tall with feet hip-width apart, hands on hips or clasped at chest level for stability.',
-    execution: 'Step one foot backward smoothly. Lower your hips until both knees form clean 90° angles. Front knee stays stacked over front ankle.',
-    mistake: 'Do not slam your back knee into the floor. Hover gently 1-2 inches above the ground.',
-    muscles: 'Front Quad & Glute'
+  side_lying_raise: {
+    title: 'Side-Lying Leg Raise (Mat Based)',
+    target: 'Outer Hips (Gluteus Medius) & Pelvic Balance',
+    cadence: '⬆️ Lift Leg 1.5s (Exhale) • ⏸️ Hold 1s • ⬇️ Lower 2s (Inhale)',
+    setup: 'Lie comfortably on your side with hips stacked vertically. Keep bottom leg relaxed and top leg completely straight.',
+    execution: 'Slowly raise your top straight leg upward at a 45° angle. Keep your toes pointing forward (not up). Pause for a moment, then lower slowly without resting on the mat.',
+    mistake: 'Do not roll your hips backward toward the floor. Keep your torso still.',
+    muscles: 'Gluteus Medius & Lateral Hip',
+    kneeBenefit: 'Strengthens the exact hip muscles that keep your kneecap aligned, with zero weight on the knee.'
   },
   pushup: {
     title: 'Incline / Wall Push-Up',
     target: 'Chest (Pectorals), Front Shoulders & Triceps',
-    cadence: '⬇️ Lower Chest 2s (Inhale)  •  ⏸️ Pause  •  ⬆️ Press Back 1s (Exhale)',
-    setup: 'Place hands slightly wider than shoulder-width against wall or elevated counter. Step feet back into a straight diagonal plank.',
-    execution: 'Lower your chest toward the surface by bending your elbows back at a 45° angle (arrow shape, not flared T-shape). Press firmly through palms to return.',
-    mistake: 'Do not let your hips sag down or butt stick out. Maintain a rigid, unbroken plank line from head to heels.',
-    muscles: 'Chest & Triceps'
+    cadence: '⬇️ Lower Chest 2s (Inhale) • ⏸️ Pause 1s • ⬆️ Press Back 1s (Exhale)',
+    setup: 'Stand facing a sturdy kitchen counter, table, or wall. Place hands slightly wider than shoulders. Step feet back into a straight diagonal plank.',
+    execution: 'Lower your chest toward the surface by bending elbows back at a 45° angle (arrow shape, not flared out). Press firmly through palms to return to full extension.',
+    mistake: 'Do not let your hips sag down or butt stick out. Keep your core tight in one straight line.',
+    muscles: 'Chest, Arms & Core',
+    kneeBenefit: 'Zero knee bending or floor struggle; elevates heart rate and burns upper body calories.'
   },
   overhead_press: {
-    title: 'Dumbbell / Water Bottle Shoulder Press',
-    target: 'Deltoids & Upper Trapezius',
-    cadence: '⬆️ Press Up 1.5s (Exhale)  •  ⏸️ Pause  •  ⬇️ Lower 2s (Inhale)',
-    setup: 'Stand or sit tall with feet grounded. Hold weights at ear height with elbows bent at 90° and forearms vertical.',
-    execution: 'Press both weights smoothly overhead in a gentle inward arc until arms are extended overhead (without locking elbows). Lower slowly with control.',
-    mistake: 'Avoid arching your lower back or leaning backward as you press. Keep abs tightened and ribs locked down.',
-    muscles: 'Shoulders & Triceps'
+    title: 'Seated Overhead Shoulder Press',
+    target: 'Deltoids, Shoulders & Upper Back',
+    cadence: '⬆️ Press Up 1.5s (Exhale) • ⏸️ Pause 1s • ⬇️ Lower 2s (Inhale)',
+    setup: 'Sit tall on a sturdy chair with feet flat on the floor. Hold water bottles or dumbbells at ear level with palms facing forward.',
+    execution: 'Press both weights smoothly overhead until arms are extended straight up (do not lock elbows). Lower slowly with control back to ear level.',
+    mistake: 'Do not arch your lower back or lean backward. Keep ribs pulled down and stomach braced.',
+    muscles: 'Shoulders & Upper Arms',
+    kneeBenefit: 'Seated position completely takes your bodyweight off your knees while pumping cardio burn.'
   },
   row: {
-    title: 'Hinged Dumbbell Row',
-    target: 'Lats, Rhomboids & Upper Back Posture',
-    cadence: '⬆️ Pull Elbows 1s (Exhale)  •  ⏸️ Squeeze 1s  •  ⬇️ Lower 2s (Inhale)',
-    setup: 'Hinge forward at hips at a 45° angle with a flat, neutral spine. Knees softly unlocked. Let weights hang straight down from shoulders.',
-    execution: 'Drive your elbows backward and upward close to your ribcage. Squeeze your shoulder blades together at peak contraction, then lower slowly.',
-    mistake: 'Never round your back like a hunchback. Keep your shoulder blades retracted and gaze looking slightly ahead on the floor.',
-    muscles: 'Upper Back & Lats'
-  },
-  bird_dog: {
-    title: 'Tabletop Bird Dog',
-    target: 'Deep Core, Lower Back & Glute Stability',
-    cadence: '⬆️ Extend Out 2s (Exhale)  •  ⏸️ Hold 1s  •  ⬇️ Return 2s (Inhale)',
-    setup: 'Start on all fours (tabletop) on the gym mat: wrists stacked directly under shoulders, knees stacked under hips.',
-    execution: 'Simultaneously reach your left arm straight forward and right leg straight backward until parallel to the floor. Hold for 1 second with a braced core.',
-    mistake: 'Do not let your hips rotate or lower back sag. Keep your pelvis level like a tray of water that cannot spill.',
-    muscles: 'Core & Glutes'
+    title: 'Seated / Hinged Dumbbell Row',
+    target: 'Upper Back, Lats & Posture',
+    cadence: '⬆️ Pull Weights 1.5s (Exhale) • ⏸️ Pinch Blades 1s • ⬇️ Lower 2s (Inhale)',
+    setup: 'Sit on a chair and lean your torso slightly forward with a flat back, holding weights with arms hanging down.',
+    execution: 'Pull the weights upward toward your ribs, driving your elbows back toward the ceiling and pinching your shoulder blades together. Lower smoothly.',
+    mistake: 'Do not round your shoulders or hunch forward. Keep chest open and back flat.',
+    muscles: 'Lats & Upper Back',
+    kneeBenefit: 'Burns significant calories through large back muscles without any pressure on knee joints.'
   },
   dead_bug: {
-    title: 'Dead Bug Core Stabilizer',
-    target: 'Transverse Abdominis & Pelvic Stability',
-    cadence: '⬇️ Lower Opposite Limbs (Inhale)  •  ⬆️ Return to Center (Exhale)',
-    setup: 'Lie flat on back with knees bent at 90° (tabletop) and arms pointing straight up toward ceiling.',
-    execution: 'Slowly lower your right arm overhead while extending your left leg straight out hovering above floor. Return to start and alternate sides.',
-    mistake: 'Your lower back must stay firmly glued to the floor. If you feel your back arching, do not lower your leg as low.',
-    muscles: 'Deep Core Abdominals'
+    title: 'Dead Bug Deep Core Burn',
+    target: 'Transverse Abdominis & Deep Core',
+    cadence: '⬇️ Extend Opposite Limbs (Exhale) • ⏸️ Pause • ⬆️ Return (Inhale)',
+    setup: 'Lie on your back with arms pointing toward ceiling and knees bent at 90° (tabletop position).',
+    execution: 'Press your lower back flat into the mat. Slowly extend your right arm overhead and left leg straight out. Return smoothly and repeat on opposite limbs.',
+    mistake: 'Do not allow your lower back to arch off the floor as your leg extends.',
+    muscles: 'Deep Abdominals & Core',
+    kneeBenefit: '100% floor-based core exercise. Tightens the abdominal wall with zero knee load.'
   },
   plank: {
-    title: 'Forearm Plank / Knee Plank',
-    target: 'Total Core Cylinder & Shoulder Girdle',
-    cadence: '🔥 Continuous Isometric Hold  •  Breathe Deeply & Steadily',
-    setup: 'Rest forearms on the gym mat with elbows directly under shoulders. Step feet back hip-width (or rest knees on mat for low-impact).',
-    execution: 'Brace your abdominal wall like preparing for a punch. Squeeze glutes and thighs. Keep head neutral looking down at your hands.',
-    mistake: 'Do not allow your lower back to sag toward the floor or your hips to pike up into an A-frame.',
-    muscles: 'Entire Core & Shoulders'
-  },
-  marching: {
-    title: 'Standing High-Knee March',
-    target: 'Hip Flexors, Core & Low-Impact Cardio',
-    cadence: '⬆️ Drive Knee Up (Exhale)  •  ⬇️ Plant Softly (Inhale)',
-    setup: 'Stand tall with posture upright and shoulders relaxed. Core gently engaged.',
-    execution: 'Drive one knee up to hip level (90° bend) while pumping the opposite arm forward. Step down softly and immediately drive the other knee.',
-    mistake: 'Do not lean backward as your knee rises. Stay tall and upright throughout the march.',
-    muscles: 'Hip Flexors & Core'
-  },
-  knee_raise: {
-    title: 'Standing High-Knee March',
-    target: 'Hip Flexors, Core & Low-Impact Cardio',
-    cadence: '⬆️ Drive Knee Up (Exhale)  •  ⬇️ Plant Softly (Inhale)',
-    setup: 'Stand tall with posture upright and shoulders relaxed. Core gently engaged.',
-    execution: 'Drive one knee up to hip level (90° bend) while pumping the opposite arm forward. Step down softly and immediately drive the other knee.',
-    mistake: 'Do not lean backward as your knee rises. Stay tall and upright throughout the march.',
-    muscles: 'Hip Flexors & Core'
-  },
-  wall_sit: {
-    title: 'Isometric Wall Sit',
-    target: 'Quadriceps Isometric Endurance & Knee Stability',
-    cadence: '🔥 Continuous Isometric Hold  •  Rhythmic Breathing',
-    setup: 'Lean your back flat against a smooth wall. Slide down until your thighs are parallel to floor and knees are bent at 90°.',
-    execution: 'Press your entire back (shoulders to lumbar) flat into the wall. Keep feet flat on floor directly under knees. Rest hands on lap or across chest.',
-    mistake: 'Do not rest hands heavily on knees to push yourself up. Let your quadriceps do the work.',
-    muscles: 'Quadriceps & Glutes'
-  },
-  sit_to_stand: {
-    title: 'Chair Squat / Sit to Stand',
-    target: 'Leg Strength, Hip Mobility & Safe Daily Function',
-    cadence: '⬆️ Stand Tall (Exhale)  •  ⏸️ Squeeze  •  ⬇️ Sit Gently 2s (Inhale)',
-    setup: 'Sit on the front half of a sturdy chair with feet flat on the floor, shoulder-width apart. Arms crossed across chest or extended forward.',
-    execution: 'Hinge slightly forward at the hips, press firmly through your heels, and stand all the way up. Slowly hinge and lower back down until glutes tap chair.',
-    mistake: 'Do not plop down hard onto the chair. Maintain control all the way until your glutes touch the seat.',
-    muscles: 'Quads & Glutes'
+    title: 'Elevated Forearm Plank (Counter / Table)',
+    target: 'Total Core Endurance & Shoulder Stability',
+    cadence: '⏱️ Continuous isometric hold • Steady rhythmic breathing',
+    setup: 'Rest forearms on a sturdy kitchen counter, table, or wall. Step feet back so your body forms a straight diagonal plank line.',
+    execution: 'Squeeze your stomach, glutes, and thighs firmly. Keep your neck in neutral alignment with your spine. Hold firmly while breathing steadily.',
+    mistake: 'Do not hold your breath. Do not let your lower back sag down.',
+    muscles: 'Total Core & Stabilizers',
+    kneeBenefit: 'Straight legs with elevated angle eliminate kneeling pressure and protect kneecaps.'
   },
   calf_raise: {
-    title: 'Standing Calf Raise',
+    title: 'Straight-Leg Calf Raise',
     target: 'Calves (Gastrocnemius & Soleus) & Ankle Strength',
-    cadence: '⬆️ Rise Onto Toes 1s (Exhale)  •  ⏸️ Peak Hold 1s  •  ⬇️ Lower Slowly (Inhale)',
-    setup: 'Stand upright with feet hip-width apart. Lightly place hands on a wall or chair back for balance.',
-    execution: 'Push through the balls of both feet to lift your heels as high off the floor as possible. Pause at the top for maximum contraction, then lower slowly.',
-    mistake: 'Avoid rolling your ankles outward. Keep pressure evenly distributed across all toes, especially the big toe.',
-    muscles: 'Calves & Ankle Stabilizers'
-  },
-  side_raise: {
-    title: 'Standing Lateral Leg Raise',
-    target: 'Gluteus Medius & Outer Hip Stability',
-    cadence: '⬆️ Lift Leg Out 1.5s (Exhale)  •  ⏸️ Pause  •  ⬇️ Lower Controlled 2s (Inhale)',
-    setup: 'Stand tall holding onto a wall or chair with one hand. Feet together, posture upright.',
-    execution: 'Keeping your toes pointing straight forward (not turned up), lift your outer leg out to the side ~45°. Squeeze outer hip, then return slowly.',
-    mistake: 'Do not lean your upper body to the opposite side to cheat the height. Keep torso upright and motionless.',
-    muscles: 'Outer Hips (Glute Medius)'
-  },
-  side_lying_raise: {
-    title: 'Side-Lying Hip Abduction',
-    target: 'Gluteus Medius & Pelvic Alignment',
-    cadence: '⬆️ Lift Leg Out 1.5s (Exhale)  •  ⏸️ Pause  •  ⬇️ Lower Controlled 2s (Inhale)',
-    setup: 'Lie on your side on the mat with bottom leg bent for stability and top leg straight.',
-    execution: 'Lift your top leg straight up towards the ceiling at a 45° angle with toes pointed slightly down or forward. Lower slowly.',
-    mistake: 'Do not rotate your top hip backward toward the floor. Keep hips stacked vertically.',
-    muscles: 'Gluteus Medius'
-  },
-  donkey_kick: {
-    title: 'Quadruped Donkey Kick',
-    target: 'Gluteus Maximus Isolation',
-    cadence: '⬆️ Kick Toward Ceiling (Exhale)  •  ⏸️ Squeeze  •  ⬇️ Lower (Inhale)',
-    setup: 'Start on all fours with hands under shoulders and knees under hips.',
-    execution: 'Keeping knee bent at 90°, stamp the sole of your foot straight up toward the ceiling by contracting your glute.',
-    mistake: 'Do not arch your lower back to get your leg higher. The movement is isolated in the hip joint.',
-    muscles: 'Gluteus Maximus'
+    cadence: '⬆️ Rise Onto Toes 1s (Exhale) • ⏸️ Hold Peak 1s • ⬇️ Lower Slowly 2s (Inhale)',
+    setup: 'Stand tall with knees straight (soft, not locked). Lightly place fingertips on a wall or chair for balance.',
+    execution: 'Push through the balls of both feet to lift your heels 2–3 inches off the floor. Pause at the top for maximum calf contraction, then lower slowly.',
+    mistake: 'Do not bounce quickly. Move with slow, deliberate control to build tendon resilience.',
+    muscles: 'Calves & Ankle Stabilizers',
+    kneeBenefit: 'Zero knee flexion. Stimulates lower-leg blood circulation to help flush joint inflammation.'
   },
   rest: {
-    title: 'Rest & Deep Diaphragmatic Recovery',
-    target: 'Heart Rate Recovery & Oxygenation',
-    cadence: '🌬️ Inhale 4s through nose  •  Hold 2s  •  Exhale 4s through mouth',
-    setup: 'Stand tall with hands on lower ribs or sit comfortably. Relax your neck and shoulders.',
-    execution: 'Take deep, expansive breaths into your belly and lower ribcage. Allow heart rate to return to resting baseline. Sip water.',
-    mistake: 'Do not sit slumped over. Keep chest open to allow full lung expansion.',
-    muscles: 'Diaphragm & Nervous System'
+    title: 'Rest & Diaphragmatic Recovery',
+    target: 'Heart Rate Recovery & Tissue Repair',
+    cadence: '🌬️ Inhale 4s through nose • ⏸️ Hold 2s • 🌬️ Exhale 4s through mouth',
+    setup: 'Sit comfortably tall or lie on back with hands resting on lower belly. Relax neck and shoulders.',
+    execution: 'Take deep, expansive breaths into your belly. Allow heart rate to return to resting baseline. Sip water.',
+    mistake: 'Do not sit slumped. Keep chest open to allow full oxygenation.',
+    muscles: 'Diaphragm & Nervous System',
+    kneeBenefit: 'Allows joints and tendons to recover.'
+  },
+  squat: {
+    title: 'Controlled Bodyweight Squat',
+    target: 'Quads & Glutes',
+    cadence: '⬇️ Lower 2s • ⏸️ Hold 1s • ⬆️ Drive 1s',
+    setup: 'Feet shoulder-width apart, toes turned slightly out.',
+    execution: 'Hinge hips back and bend knees into chair depth, then press through heels.',
+    mistake: 'Never let knees cave inward.',
+    muscles: 'Quads & Glutes',
+    kneeBenefit: 'Traditional squat (caution advised if knees are sensitive).'
+  },
+  lunge: {
+    title: 'Controlled Reverse Lunge',
+    target: 'Quads & Glutes',
+    cadence: '⬇️ Step Back & Lower • ⬆️ Step Together',
+    setup: 'Stand tall, feet hip-width apart.',
+    execution: 'Step one foot backward, lower hips, then return.',
+    mistake: 'Do not slam knee into floor.',
+    muscles: 'Legs & Balance',
+    kneeBenefit: 'Single-leg loading (pause if knees are painful).'
   }
 };
 
 /**
- * High-Definition Biomechanical Vector Animation Component
- * Renders precise anatomical joints, motion arcs, muscle activation glow,
- * and live tempo/breathing cues.
+ * Ultra-Clear Exercise Demonstration Component
+ * Features:
+ * - Fluid, looping CSS-driven motion (GIF-like)
+ * - Clear, high-contrast anatomical human figures
+ * - Interactive Mode Switcher: "🎬 Live Motion" vs "📸 Step 1: Start" vs "📸 Step 2: Peak"
+ * - Clear movement phase banner (Drive Up ⬆️ / Hold ⏸️ / Lower ⬇️)
+ * - Knee-safety badge & form breakdown cues
  */
 export const ExerciseAnimation = ({ 
-  animationType = 'squat', 
+  animationType = 'bridge', 
   isPlaying = true, 
   size = 180,
   showGuide = true,
   showFormBreakdown = true
 }) => {
+  const [viewMode, setViewMode] = useState('loop'); // 'loop' | 'start' | 'peak'
+  const [isSlowMo, setIsSlowMo] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
-  const guide = EXERCISE_FORM_GUIDES[animationType] || EXERCISE_FORM_GUIDES.squat;
+
+  const guide = EXERCISE_FORM_GUIDES[animationType] || EXERCISE_FORM_GUIDES.bridge;
+
+  // Determine effective play state based on user control
+  const activePlayState = isPlaying && viewMode === 'loop';
 
   return (
-    <div className={`exercise-anim-wrapper ${isPlaying ? 'is-playing' : 'is-paused'}`}>
-      {/* SVG Biomechanical Motion Canvas */}
+    <div className={`exercise-anim-wrapper ${activePlayState ? 'is-playing' : 'is-paused'}`}>
+      {/* Embedded High-Definition Keyframe Styles */}
+      <style>{`
+        /* Dynamic Exercise Animation Keyframes */
+        @keyframes animGluteBridge {
+          0%, 100% {
+            transform: translateY(18px);
+          }
+          35%, 65% {
+            transform: translateY(0px);
+          }
+        }
+        @keyframes animGluteBridgeGlow {
+          0%, 15%, 85%, 100% { opacity: 0.2; transform: scale(0.9); }
+          40%, 60% { opacity: 1; transform: scale(1.15); }
+        }
+        @keyframes animSideLegRaise {
+          0%, 100% {
+            transform: rotate(0deg);
+          }
+          40%, 60% {
+            transform: rotate(-38deg);
+          }
+        }
+        @keyframes animInclinePushup {
+          0%, 100% {
+            transform: translate(0px, 0px) rotate(0deg);
+          }
+          40%, 60% {
+            transform: translate(18px, 12px) rotate(4deg);
+          }
+        }
+        @keyframes animOverheadPress {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          40%, 60% {
+            transform: translateY(-34px);
+          }
+        }
+        @keyframes animDumbbellRow {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          40%, 60% {
+            transform: translateY(-24px);
+          }
+        }
+        @keyframes animDeadBugArm {
+          0%, 100% {
+            transform: rotate(0deg);
+          }
+          40%, 60% {
+            transform: rotate(-65deg);
+          }
+        }
+        @keyframes animDeadBugLeg {
+          0%, 100% {
+            transform: rotate(0deg);
+          }
+          40%, 60% {
+            transform: rotate(45deg);
+          }
+        }
+        @keyframes animCalfRaise {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          35%, 65% {
+            transform: translateY(-16px);
+          }
+        }
+        @keyframes animPlankPulse {
+          0%, 100% { opacity: 0.4; }
+          50% { opacity: 0.9; }
+        }
+        @keyframes animBreathing {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.06); }
+        }
+        @keyframes phaseBannerPulse {
+          0%, 100% { border-color: rgba(56, 189, 248, 0.4); }
+          50% { border-color: rgba(56, 189, 248, 0.9); }
+        }
+
+        .anim-dynamic-bridge {
+          transform-origin: 65px 158px;
+          animation: animGluteBridge ${isSlowMo ? '5.5s' : '3.2s'} ease-in-out infinite;
+        }
+        .anim-dynamic-bridge-glow {
+          transform-origin: 125px 128px;
+          animation: animGluteBridgeGlow ${isSlowMo ? '5.5s' : '3.2s'} ease-in-out infinite;
+        }
+        .anim-dynamic-sideraise {
+          transform-origin: 105px 145px;
+          animation: animSideLegRaise ${isSlowMo ? '5.5s' : '3.2s'} ease-in-out infinite;
+        }
+        .anim-dynamic-pushup {
+          transform-origin: 60px 165px;
+          animation: animInclinePushup ${isSlowMo ? '5s' : '3s'} ease-in-out infinite;
+        }
+        .anim-dynamic-press {
+          animation: animOverheadPress ${isSlowMo ? '5s' : '3s'} ease-in-out infinite;
+        }
+        .anim-dynamic-row {
+          animation: animDumbbellRow ${isSlowMo ? '4.8s' : '2.8s'} ease-in-out infinite;
+        }
+        .anim-dynamic-deadbug-arm {
+          transform-origin: 110px 135px;
+          animation: animDeadBugArm ${isSlowMo ? '5.5s' : '3.2s'} ease-in-out infinite;
+        }
+        .anim-dynamic-deadbug-leg {
+          transform-origin: 145px 135px;
+          animation: animDeadBugLeg ${isSlowMo ? '5.5s' : '3.2s'} ease-in-out infinite;
+        }
+        .anim-dynamic-calf {
+          animation: animCalfRaise ${isSlowMo ? '4.5s' : '2.6s'} ease-in-out infinite;
+        }
+        .anim-dynamic-plank {
+          animation: animPlankPulse 2s ease-in-out infinite;
+        }
+        .anim-dynamic-breath {
+          transform-origin: 120px 105px;
+          animation: animBreathing 4s ease-in-out infinite;
+        }
+
+        /* Frozen Pose Overrides for Step Inspection */
+        .is-frozen-start .anim-dynamic-bridge { transform: translateY(18px) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-sideraise { transform: rotate(0deg) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-pushup { transform: translate(0px, 0px) rotate(0deg) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-press { transform: translateY(0px) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-row { transform: translateY(0px) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-deadbug-arm { transform: rotate(0deg) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-deadbug-leg { transform: rotate(0deg) !important; animation: none !important; }
+        .is-frozen-start .anim-dynamic-calf { transform: translateY(0px) !important; animation: none !important; }
+
+        .is-frozen-peak .anim-dynamic-bridge { transform: translateY(0px) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-bridge-glow { opacity: 1 !important; transform: scale(1.15) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-sideraise { transform: rotate(-38deg) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-pushup { transform: translate(18px, 12px) rotate(4deg) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-press { transform: translateY(-34px) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-row { transform: translateY(-24px) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-deadbug-arm { transform: rotate(-65deg) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-deadbug-leg { transform: rotate(45deg) !important; animation: none !important; }
+        .is-frozen-peak .anim-dynamic-calf { transform: translateY(-16px) !important; animation: none !important; }
+
+        .is-paused .anim-dynamic-bridge,
+        .is-paused .anim-dynamic-sideraise,
+        .is-paused .anim-dynamic-pushup,
+        .is-paused .anim-dynamic-press,
+        .is-paused .anim-dynamic-row,
+        .is-paused .anim-dynamic-deadbug-arm,
+        .is-paused .anim-dynamic-deadbug-leg,
+        .is-paused .anim-dynamic-calf {
+          animation-play-state: paused !important;
+        }
+
+        /* Clarity Toolbar Controls */
+        .anim-clarity-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px;
+        }
+        .anim-view-mode-group {
+          display: flex;
+          align-items: center;
+          background: rgba(15, 23, 42, 0.9);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 6px;
+          padding: 2px;
+          gap: 2px;
+        }
+        .btn-clarity-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          font-size: 0.65rem;
+          font-weight: 600;
+          color: #94a3b8;
+          background: transparent;
+          border: none;
+          border-radius: 4px;
+          padding: 2px 6px;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .btn-clarity-pill:hover {
+          color: #f8fafc;
+        }
+        .btn-clarity-pill.active {
+          background: #0284c7;
+          color: #ffffff;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .btn-slow-mo {
+          font-size: 0.62rem;
+          font-weight: 600;
+          color: #38bdf8;
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.28);
+          border-radius: 5px;
+          padding: 2px 6px;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .btn-slow-mo:hover,
+        .btn-slow-mo.active {
+          background: rgba(56, 189, 248, 0.25);
+          border-color: rgba(56, 189, 248, 0.5);
+          color: #ffffff;
+        }
+        .anim-knee-benefit-pill {
+          display: flex;
+          align-items: flex-start;
+          gap: 4px;
+          font-size: 0.67rem;
+          line-height: 1.3;
+          color: #34d399;
+          background: rgba(16, 185, 129, 0.08);
+          border: 1px solid rgba(16, 185, 129, 0.2);
+          border-radius: 6px;
+          padding: 4px 6px;
+          margin-top: 4px;
+        }
+      `}</style>
+
+      {/* Main Vector Animation Stage */}
       <div 
-        className="exercise-anim-stage" 
+        className={`exercise-anim-stage ${
+          viewMode === 'start' ? 'is-frozen-start' : viewMode === 'peak' ? 'is-frozen-peak' : ''
+        }`}
         style={{ width: size, height: size }}
-        aria-label={`Biomechanical demonstration of ${guide.title}`}
+        aria-label={`Demonstration of ${guide.title}`}
       >
         <svg 
           viewBox="0 0 240 200" 
-          className={`anim-svg svg-${animationType}`}
+          className="anim-svg" 
           width="100%" 
           height="100%"
         >
           <defs>
-            {/* Primary Athletic Silhouette Gradient */}
-            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="50%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#4f46e5" />
+            {/* Athletic Silhouette Vibrant Gradient */}
+            <linearGradient id="bodyBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="60%" stopColor="#0284c7" />
+              <stop offset="100%" stopColor="#0369a1" />
             </linearGradient>
 
-            {/* Depth Gradient for Far Limbs (3D Spatial Contrast) */}
-            <linearGradient id="depthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#4338ca" />
-              <stop offset="100%" stopColor="#312e81" />
+            {/* Dark Athletic Shorts / Tights */}
+            <linearGradient id="tightsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#475569" />
+              <stop offset="100%" stopColor="#1e293b" />
             </linearGradient>
 
-            {/* Active Muscle Power Glow Gradient */}
-            <linearGradient id="muscleGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#f43f5e" />
-              <stop offset="100%" stopColor="#f59e0b" />
+            {/* Warm Skin Tone */}
+            <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fed7aa" />
+              <stop offset="100%" stopColor="#fba362" />
             </linearGradient>
 
-            {/* Cyan Motion Trajectory Gradient */}
-            <linearGradient id="trajGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.2" />
+            {/* Golden Weights / Dumbbells */}
+            <linearGradient id="weightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fbbf24" />
+              <stop offset="100%" stopColor="#d97706" />
             </linearGradient>
 
-            {/* Filter for glowing active muscle fibers */}
-            <filter id="muscleGlowFilter" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+            {/* Muscle Glow Filter */}
+            <filter id="activeGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
 
-            {/* Trajectory Arrow Marker */}
-            <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+            {/* Arrow Marker */}
+            <marker id="cyanArrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
               <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8" />
             </marker>
           </defs>
 
-          {/* 1. Ground Gym Mat & Perspective Line (Pinned at y=168) */}
-          <rect x="20" y="167" width="200" height="6" rx="3" fill="#1e293b" />
-          <line x1="25" y1="167" x2="215" y2="167" stroke="#38bdf8" strokeWidth="1.5" strokeOpacity="0.35" />
-          <line x1="50" y1="173" x2="190" y2="173" stroke="#475569" strokeWidth="1" strokeOpacity="0.4" />
+          {/* Studio Stage Background & Gym Floor Mat */}
+          <rect x="0" y="0" width="240" height="200" fill="#0b1329" rx="12" />
+          <radialGradient id="stageSpotlight" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stopColor="#1e293b" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#0b1329" stopOpacity="0.95" />
+          </radialGradient>
+          <rect x="0" y="0" width="240" height="200" fill="url(#stageSpotlight)" rx="12" />
 
-          {/* ========================================================
-              EXERCISE 1: SQUAT / SUMO SQUAT / SQUAT REACH
-              Side view with grounded feet, natural hip hinge, knee tracking
-              ======================================================== */}
-          {(animationType === 'squat' || animationType === 'sumo_squat' || animationType === 'squat_reach') && (
-            <g className="anim-group-squat">
-              {/* Motion Trajectory Guide Arc */}
-              <path 
-                d="M 120,95 Q 100,120 100,140" 
-                fill="none" 
-                stroke="#38bdf8" 
-                strokeWidth="2" 
-                strokeDasharray="4 3" 
-                opacity="0.6"
-                markerEnd="url(#arrowHead)"
-              />
+          {/* Standard Floor Gym Mat (pinned at y=168) */}
+          <rect x="18" y="166" width="204" height="7" rx="3.5" fill="#1e3a5f" stroke="#0284c7" strokeWidth="1" />
+          <line x1="22" y1="166" x2="218" y2="166" stroke="#38bdf8" strokeWidth="1.5" strokeOpacity="0.8" />
 
-              {/* Grounded Foot (Near) */}
-              <path d="M 128,167 L 150,167 Q 153,165 148,162 L 132,162 Z" fill="#94a3b8" />
-              {/* Grounded Foot (Far - depth) */}
-              <path d="M 112,167 L 132,167 Q 135,165 130,162 L 116,162 Z" fill="#64748b" opacity="0.6" />
-
-              {/* Far Leg (Shadow depth) */}
-              <polyline 
-                points="110,125 125,148 122,167" 
-                stroke="url(#depthGrad)" 
-                strokeWidth="7" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                className="anim-part squat-far-leg"
-              />
-
-              {/* Near Leg (Primary Front Articulation) */}
-              <polyline 
-                points="115,125 138,148 138,167" 
-                stroke="url(#bodyGrad)" 
-                strokeWidth="8" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                className="anim-part squat-near-leg"
-              />
-
-              {/* Target Muscle Activation: Quads & Glute Highlight */}
-              <path 
-                d="M 116,125 L 136,145" 
-                stroke="url(#muscleGlowGrad)" 
-                strokeWidth="5" 
-                strokeLinecap="round" 
-                className="anim-part squat-quad-glow" 
-                filter="url(#muscleGlowFilter)" 
-              />
-              <circle cx="112" cy="126" r="6" fill="#f43f5e" className="anim-part squat-glute-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Torso & Head (Moving group with hip hinge pivot) */}
-              <g className="anim-part squat-torso-group">
-                {/* Spine & Pelvis */}
-                <line x1="115" y1="125" x2="128" y2="78" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-                {/* Head */}
-                <circle cx="132" cy="62" r="12" fill="url(#bodyGrad)" />
-                {/* Face gaze directional cue */}
-                <circle cx="140" cy="62" r="2.5" fill="#38bdf8" />
-                {/* Arms reaching forward for counterbalance */}
-                <polyline 
-                  points="126,84 152,86 172,86" 
-                  stroke="#38bdf8" 
-                  strokeWidth="5" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                />
-              </g>
-
-              {/* Knee Joint Alignment Dot */}
-              <circle cx="138" cy="148" r="3.5" fill="#fff" className="anim-part squat-knee-joint" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 2: GLUTE BRIDGE
-              Head & shoulders flat on floor, pelvis driving up to straight diagonal
-              ======================================================== */}
+          {/* =========================================================================
+              EXERCISE 1: GLUTE BRIDGE (Clean, clear side view with uplifting pelvis)
+              ========================================================================= */}
           {animationType === 'bridge' && (
-            <g className="anim-group-bridge">
-              {/* Upward Drive Trajectory Arrow */}
+            <g className="anim-render-bridge">
+              {/* Upward Motion Arc & Guidance Path */}
               <path 
-                d="M 125,160 L 125,125" 
+                d="M 125,160 L 125,116" 
                 fill="none" 
                 stroke="#38bdf8" 
-                strokeWidth="2" 
+                strokeWidth="2.5" 
                 strokeDasharray="4 3" 
-                opacity="0.6"
-                markerEnd="url(#arrowHead)"
+                opacity="0.85"
+                markerEnd="url(#cyanArrow)"
               />
+              <text x="132" y="122" fill="#38bdf8" fontSize="10" fontWeight="bold">UP & SQUEEZE</text>
 
-              {/* Head resting on mat */}
-              <circle cx="55" cy="155" r="11" fill="url(#bodyGrad)" />
-              {/* Shoulders / Upper Back pinned to floor */}
-              <line x1="65" y1="158" x2="80" y2="158" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              {/* Grounded Hands */}
-              <line x1="68" y1="165" x2="110" y2="165" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-
-              {/* Planted Feet on mat */}
-              <path d="M 160,167 L 180,167 Q 183,165 178,162 L 164,162 Z" fill="#94a3b8" />
-
-              {/* Shins to floor */}
-              <line x1="168" y1="135" x2="168" y2="166" className="anim-part bridge-shin" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-
-              {/* Elevating Torso & Thighs */}
-              <line x1="80" y1="158" x2="128" y2="135" className="anim-part bridge-torso" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              <line x1="128" y1="135" x2="168" y2="135" className="anim-part bridge-thigh" stroke="url(#bodyGrad)" strokeWidth="9" strokeLinecap="round" />
-
-              {/* Target Muscle: Glute & Hamstring Contraction Glow */}
-              <circle cx="128" cy="135" r="8" fill="#f43f5e" className="anim-part bridge-glow" filter="url(#muscleGlowFilter)" />
-              <line x1="132" y1="135" x2="162" y2="135" stroke="url(#muscleGlowGrad)" strokeWidth="5" strokeLinecap="round" className="anim-part bridge-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Knee Joint Dot */}
-              <circle cx="168" cy="135" r="3.5" fill="#fff" className="anim-part bridge-knee-dot" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 3: REVERSE LUNGE
-              Front foot flat, back leg steps back with knee hovering, upright torso
-              ======================================================== */}
-          {animationType === 'lunge' && (
-            <g className="anim-group-lunge">
-              {/* Downward & Back Motion Arc */}
-              <path 
-                d="M 115,100 Q 95,120 75,145" 
-                fill="none" 
-                stroke="#38bdf8" 
-                strokeWidth="2" 
-                strokeDasharray="4 3" 
-                opacity="0.6"
-                markerEnd="url(#arrowHead)"
-              />
-
-              {/* Front Planted Foot */}
-              <path d="M 140,167 L 165,167 Q 168,165 163,162 L 144,162 Z" fill="#94a3b8" />
-              {/* Back Toe / Ball of Foot */}
-              <circle cx="65" cy="165" r="4" fill="#64748b" />
-
-              {/* Back Leg (Stepping back and dipping knee) */}
-              <polyline 
-                points="115,115 82,142 65,165" 
-                className="anim-part lunge-back-leg" 
-                stroke="url(#depthGrad)" 
-                strokeWidth="7" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-              />
-
-              {/* Front Leg (Stable 90° Stack) */}
-              <polyline 
-                points="115,115 148,138 148,166" 
-                className="anim-part lunge-front-leg" 
-                stroke="url(#bodyGrad)" 
-                strokeWidth="8" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-              />
-
-              {/* Target Glow: Front Quad */}
-              <line x1="118" y1="117" x2="145" y2="136" stroke="url(#muscleGlowGrad)" strokeWidth="5" strokeLinecap="round" className="anim-part lunge-quad-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Torso & Head (Moving down smoothly) */}
-              <g className="anim-part lunge-upper-body">
-                <circle cx="115" cy="55" r="11" fill="url(#bodyGrad)" />
-                <circle cx="123" cy="55" r="2.5" fill="#38bdf8" />
-                <line x1="115" y1="66" x2="115" y2="115" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-                {/* Hands on hips */}
-                <polyline points="115,80 130,90 120,102" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
-
-              {/* Knee Dots */}
-              <circle cx="148" cy="138" r="3.5" fill="#fff" />
-              <circle cx="82" cy="142" r="3" fill="#cbd5e1" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 4: INCLINE / WALL PUSH-UP
-              Rigid plank body line, elbows bending at 45°, pressing firmly
-              ======================================================== */}
-          {animationType === 'pushup' && (
-            <g className="anim-group-pushup">
-              {/* Wall Surface Bar */}
-              <rect x="180" y="35" width="8" height="135" fill="#475569" rx="3" />
-              <line x1="184" y1="35" x2="184" y2="170" stroke="#64748b" strokeWidth="1.5" />
-
-              {/* Push direction guide arrows */}
-              <line x1="135" y1="80" x2="165" y2="80" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" opacity="0.6" markerEnd="url(#arrowHead)" />
+              {/* Pinned Head on Gym Pillow/Mat */}
+              <circle cx="50" cy="154" r="11" fill="url(#skinGrad)" />
+              <path d="M 44,146 Q 52,143 58,148 L 52,156 Z" fill="#334155" />
+              {/* Shoulders & Upper Back on floor */}
+              <line x1="58" y1="158" x2="74" y2="158" stroke="url(#bodyBlueGrad)" strokeWidth="11" strokeLinecap="round" />
+              {/* Grounded Arm & Palm */}
+              <line x1="62" y1="164" x2="104" y2="164" stroke="url(#skinGrad)" strokeWidth="5.5" strokeLinecap="round" />
 
               {/* Planted Feet on floor */}
-              <path d="M 50,167 L 70,167 Q 73,165 68,162 L 54,162 Z" fill="#94a3b8" />
+              <rect x="168" y="163" width="18" height="5" rx="2.5" fill="#f8fafc" />
+              <rect x="170" y="161" width="14" height="4" rx="2" fill="#38bdf8" />
 
-              {/* Rigid Body Line from Feet to Head */}
-              <g className="anim-part pushup-body-group">
-                <circle cx="142" cy="72" r="11" fill="url(#bodyGrad)" />
-                {/* Straight Plank Line */}
-                <line x1="136" y1="80" x2="68" y2="152" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-                {/* Arms pressing against wall */}
+              {/* Shin (Fixed Ground Anchor to Knee) */}
+              <line x1="174" y1="164" x2="170" y2="134" stroke="url(#tightsGrad)" strokeWidth="9" strokeLinecap="round" />
+
+              {/* DYNAMIC LIFTING GROUP: Pelvis & Torso moving smoothly up/down */}
+              <g className="anim-dynamic-bridge">
+                {/* Torso from Shoulder to Hip */}
+                <line x1="72" y1="158" x2="124" y2="128" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+                {/* Thigh from Hip to Knee */}
+                <line x1="124" y1="128" x2="170" y2="134" stroke="url(#tightsGrad)" strokeWidth="10" strokeLinecap="round" />
+
+                {/* Knee Joint Alignment Ring */}
+                <circle cx="170" cy="134" r="4.5" fill="#38bdf8" stroke="#fff" strokeWidth="1.5" />
+
+                {/* Active Glute Muscle Contraction Glow at Peak */}
+                <circle cx="124" cy="128" r="10" fill="#f43f5e" className="anim-dynamic-bridge-glow" filter="url(#activeGlow)" />
+                <circle cx="124" cy="128" r="5" fill="#fef08a" />
+              </g>
+
+              {/* Clarity Floor Labels */}
+              <text x="35" y="184" fill="#94a3b8" fontSize="9">Shoulders Pinned Flat</text>
+              <text x="150" y="184" fill="#94a3b8" fontSize="9">Heels Flat</text>
+            </g>
+          )}
+
+          {/* =========================================================================
+              EXERCISE 2: SIDE-LYING LEG RAISE (Clear side-lying mat view, 0 knee load)
+              ========================================================================= */}
+          {animationType === 'side_lying_raise' && (
+            <g className="anim-render-sideraise">
+              {/* Upward Movement Arc */}
+              <path 
+                d="M 185,150 A 55 55 0 0 0 162,106" 
+                fill="none" 
+                stroke="#38bdf8" 
+                strokeWidth="2.5" 
+                strokeDasharray="4 3" 
+                opacity="0.85"
+                markerEnd="url(#cyanArrow)"
+              />
+              <text x="170" y="118" fill="#38bdf8" fontSize="10" fontWeight="bold">LIFT 45°</text>
+
+              {/* Head resting on arm */}
+              <circle cx="48" cy="148" r="10.5" fill="url(#skinGrad)" />
+              <path d="M 42,140 Q 50,137 56,142 L 50,150 Z" fill="#334155" />
+              <line x1="42" y1="158" x2="72" y2="158" stroke="url(#skinGrad)" strokeWidth="5.5" strokeLinecap="round" />
+
+              {/* Resting Torso on Mat */}
+              <line x1="56" y1="152" x2="104" y2="152" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+
+              {/* Bottom Support Leg (Resting flat on mat) */}
+              <line x1="104" y1="153" x2="175" y2="153" stroke="url(#tightsGrad)" strokeWidth="8" strokeLinecap="round" opacity="0.6" />
+              <rect x="175" y="151" width="12" height="4" rx="2" fill="#64748b" opacity="0.6" />
+
+              {/* DYNAMIC TOP LEG: Rotating straight up 45 degrees */}
+              <g className="anim-dynamic-sideraise">
+                {/* Hip Pivot Joint */}
+                <circle cx="105" cy="145" r="7" fill="#f43f5e" filter="url(#activeGlow)" />
+                {/* Straight Top Leg (Thigh + Shin) */}
+                <line x1="105" y1="145" x2="185" y2="145" stroke="url(#bodyBlueGrad)" strokeWidth="9" strokeLinecap="round" />
+                {/* White Athletic Shoe at End of Straight Leg */}
+                <rect x="185" y="142" width="14" height="6" rx="3" fill="#f8fafc" />
+                <rect x="187" y="143" width="10" height="4" rx="2" fill="#38bdf8" />
+              </g>
+
+              {/* Knee-Safe Cue Label */}
+              <text x="40" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ 100% Straight Leg • Zero Knee Bend</text>
+            </g>
+          )}
+
+          {/* =========================================================================
+              EXERCISE 3: INCLINE / WALL PUSH-UP (Side view against elevated counter)
+              ========================================================================= */}
+          {animationType === 'pushup' && (
+            <g className="anim-render-pushup">
+              {/* Elevated Surface Bar (Counter / Wall at right) */}
+              <rect x="190" y="55" width="14" height="115" rx="3" fill="#334155" stroke="#475569" strokeWidth="1.5" />
+              <text x="160" y="50" fill="#94a3b8" fontSize="9" fontWeight="bold">Counter / Wall</text>
+
+              {/* Motion Push-Arrow */}
+              <path 
+                d="M 135,70 L 165,85" 
+                fill="none" 
+                stroke="#38bdf8" 
+                strokeWidth="2.5" 
+                strokeDasharray="4 3" 
+                opacity="0.8"
+                markerEnd="url(#cyanArrow)"
+              />
+
+              {/* Ground Contact Feet (Pinned pivot) */}
+              <circle cx="60" cy="165" r="5" fill="#f8fafc" />
+
+              {/* DYNAMIC PUSHUP BODY: Bending elbows and dipping chest toward wall */}
+              <g className="anim-dynamic-pushup">
+                {/* Head */}
+                <circle cx="152" cy="78" r="10.5" fill="url(#skinGrad)" />
+                <circle cx="157" cy="77" r="2.5" fill="#0284c7" />
+
+                {/* Rigid Straight Plank Body Line */}
+                <line x1="60" y1="165" x2="105" y2="130" stroke="url(#tightsGrad)" strokeWidth="10" strokeLinecap="round" />
+                <line x1="105" y1="130" x2="146" y2="92" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+
+                {/* Arms Pressing against Counter */}
                 <polyline 
-                  points="132,88 155,90 180,90" 
-                  className="anim-part pushup-arms" 
-                  stroke="#38bdf8" 
+                  points="142,94 168,98 190,95" 
+                  stroke="url(#skinGrad)" 
                   strokeWidth="6" 
                   strokeLinecap="round" 
                   strokeLinejoin="round" 
                 />
-                {/* Pectoral & Tricep Activation Glow */}
-                <ellipse cx="130" cy="90" rx="9" ry="5" fill="#f43f5e" className="anim-part pushup-chest-glow" filter="url(#muscleGlowFilter)" />
+
+                {/* Active Chest & Tricep Activation */}
+                <circle cx="140" cy="98" r="6" fill="#f43f5e" filter="url(#activeGlow)" />
               </g>
 
-              {/* Wall Contact Hand Marker */}
-              <circle cx="180" cy="90" r="4.5" fill="#38bdf8" />
+              <text x="35" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Straight Plank • Hands on Counter</text>
             </g>
           )}
 
-          {/* ========================================================
-              EXERCISE 5: OVERHEAD SHOULDER PRESS
-              Standing tall, dumbbells pressing from ears overhead in arc
-              ======================================================== */}
+          {/* =========================================================================
+              EXERCISE 4: SEATED OVERHEAD PRESS (Frontal view with chair & weights)
+              ========================================================================= */}
           {animationType === 'overhead_press' && (
-            <g className="anim-group-press">
-              {/* Vertical Drive Arrows */}
-              <line x1="80" y1="70" x2="80" y2="40" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" opacity="0.6" markerEnd="url(#arrowHead)" />
-              <line x1="160" y1="70" x2="160" y2="40" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" opacity="0.6" markerEnd="url(#arrowHead)" />
-
-              {/* Stable Grounded Feet */}
-              <path d="M 95,167 L 115,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-              <path d="M 125,167 L 145,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Legs standing stable */}
-              <line x1="120" y1="120" x2="105" y2="167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-              <line x1="120" y1="120" x2="135" y2="167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-
-              {/* Torso & Head */}
-              <line x1="120" y1="75" x2="120" y2="120" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="120" cy="62" r="11" fill="url(#bodyGrad)" />
-
-              {/* Shoulder Muscle Activation Glow */}
-              <circle cx="102" cy="78" r="6" fill="#f43f5e" className="anim-part press-deltoid-glow" filter="url(#muscleGlowFilter)" />
-              <circle cx="138" cy="78" r="6" fill="#f43f5e" className="anim-part press-deltoid-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Left Arm & Dumbbell */}
-              <g className="anim-part press-arm-left">
-                <polyline points="108,78 82,78 82,50" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="73" y="44" width="18" height="7" rx="3" fill="#f59e0b" />
-                <line x1="82" y1="42" x2="82" y2="53" stroke="#d97706" strokeWidth="3" />
-              </g>
-
-              {/* Right Arm & Dumbbell */}
-              <g className="anim-part press-arm-right">
-                <polyline points="132,78 158,78 158,50" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="149" y="44" width="18" height="7" rx="3" fill="#f59e0b" />
-                <line x1="158" y1="42" x2="158" y2="53" stroke="#d97706" strokeWidth="3" />
-              </g>
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 6: BENT-OVER DUMBBELL ROW
-              Flat back 45° hinge, elbows driving up close to ribs
-              ======================================================== */}
-          {animationType === 'row' && (
-            <g className="anim-group-row">
-              {/* Elbow Pull Trajectory Arrow */}
-              <path d="M 125,130 Q 130,110 125,95" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" opacity="0.6" markerEnd="url(#arrowHead)" />
-
-              {/* Planted Feet */}
-              <path d="M 80,167 L 105,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Soft bent knees */}
-              <polyline points="100,118 90,144 90,167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-
-              {/* Hinged Flat Spine at 45° */}
-              <line x1="100" y1="118" x2="148" y2="82" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              {/* Head in neutral alignment */}
-              <circle cx="156" cy="74" r="11" fill="url(#bodyGrad)" />
-              <circle cx="163" cy="74" r="2.5" fill="#38bdf8" />
-
-              {/* Target Glow: Lats and Rhomboid Upper Back */}
-              <line x1="110" y1="110" x2="140" y2="88" stroke="url(#muscleGlowGrad)" strokeWidth="6" strokeLinecap="round" className="anim-part row-lat-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Row Arm & Weight (Driving back and up along ribs) */}
-              <g className="anim-part row-arm-group">
-                <polyline points="138,88 126,108 126,132" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="117" y="130" width="18" height="7" rx="3" fill="#f59e0b" />
-                <circle cx="126" cy="108" r="3" fill="#fff" />
-              </g>
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 7: BIRD DOG
-              Tabletop position, opposite arm and leg extending simultaneously
-              ======================================================== */}
-          {animationType === 'bird_dog' && (
-            <g className="anim-group-birddog">
-              {/* Level Tabletop Reference Line */}
-              <line x1="40" y1="95" x2="200" y2="95" stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 3" opacity="0.3" />
-
-              {/* Base Contact Points on Mat */}
-              {/* Grounded Hand */}
-              <line x1="90" y1="95" x2="90" y2="165" stroke="url(#depthGrad)" strokeWidth="6" strokeLinecap="round" />
-              <circle cx="90" cy="166" r="4" fill="#94a3b8" />
-              {/* Grounded Knee & Shin */}
-              <polyline points="135,95 135,165 150,165" stroke="url(#depthGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-
-              {/* Tabletop Spine */}
-              <line x1="85" y1="95" x2="140" y2="95" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              {/* Neutral Head */}
-              <circle cx="75" cy="92" r="10" fill="url(#bodyGrad)" />
-
-              {/* Core Cylinder Glow */}
-              <rect x="95" y="90" width="35" height="10" rx="4" fill="#f43f5e" className="anim-part bd-core-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Extended Forward Arm */}
-              <line x1="85" y1="95" x2="42" y2="95" className="anim-part bd-arm" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Extended Backward Leg */}
-              <g className="anim-part bd-leg">
-                <line x1="140" y1="95" x2="195" y2="95" stroke="url(#bodyGrad)" strokeWidth="7" strokeLinecap="round" />
-                <circle cx="168" cy="95" r="3.5" fill="#fff" />
-                <circle cx="140" cy="95" r="6" fill="#f43f5e" filter="url(#muscleGlowFilter)" />
-              </g>
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 8: DEAD BUG
-              Flat back on floor, alternating limb extensions, transverse abdominis
-              ======================================================== */}
-          {animationType === 'dead_bug' && (
-            <g className="anim-group-deadbug">
-              {/* Head & Spine flat on floor */}
-              <circle cx="65" cy="150" r="10" fill="url(#bodyGrad)" />
-              <line x1="72" y1="152" x2="145" y2="152" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-
-              {/* Deep Core Muscle Glow */}
-              <ellipse cx="110" cy="150" rx="20" ry="6" fill="#f43f5e" className="anim-part db-core-glow" filter="url(#muscleGlowFilter)" />
-
-              {/* Vertical Base Arm */}
-              <line x1="90" y1="148" x2="90" y2="105" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-              {/* Reaching Arm (overhead toward floor) */}
-              <line x1="90" y1="148" x2="48" y2="130" className="anim-part db-arm-active" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-
-              {/* Tabletop Base Knee */}
-              <polyline points="140,148 140,105 160,105" stroke="url(#depthGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-              {/* Extending Leg (hovering above mat) */}
-              <polyline points="140,148 175,138 202,138" className="anim-part db-leg-active" stroke="url(#bodyGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 9: FOREARM PLANK
-              Straight rigid plank line, forearms on mat, pulsing core
-              ======================================================== */}
-          {animationType === 'plank' && (
-            <g className="anim-group-plank">
-              {/* Forearm Contact on Mat */}
-              <polyline points="155,120 155,152 175,152" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-              {/* Grounded Toes on Mat */}
-              <circle cx="58" cy="155" r="4.5" fill="#94a3b8" />
-
-              {/* Straight Rigid Body Line */}
-              <line x1="150" y1="120" x2="60" y2="150" className="anim-part plank-body" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              {/* Neutral Head */}
-              <circle cx="162" cy="115" r="10" fill="url(#bodyGrad)" />
-
-              {/* Core Cylinder Power Pulse Glow */}
-              <ellipse cx="110" cy="135" rx="22" ry="7" fill="#f43f5e" opacity="0.8" className="anim-part plank-core-glow" filter="url(#muscleGlowFilter)" />
-              {/* Breathing Wave Indicator */}
-              <circle cx="110" cy="135" r="14" fill="none" stroke="#38bdf8" strokeWidth="1.5" opacity="0.4" className="anim-part plank-breath-ring" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 10: MARCHING / KNEE RAISE / CARDIO
-              Standing tall, driving knee to 90°, pumping opposite arm
-              ======================================================== */}
-          {(animationType === 'marching' || animationType === 'knee_raise' || animationType === 'climber' || animationType === 'knee_elbow') && (
-            <g className="anim-group-march">
-              {/* Height Reference Line at 90° Hip */}
-              <line x1="120" y1="115" x2="165" y2="115" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
-
-              {/* Grounded Standing Leg */}
-              <line x1="115" y1="115" x2="105" y2="167" stroke="url(#depthGrad)" strokeWidth="8" strokeLinecap="round" />
-              <path d="M 98,167 L 118,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Torso & Head */}
-              <line x1="115" y1="65" x2="115" y2="115" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="115" cy="52" r="11" fill="url(#bodyGrad)" />
-              <circle cx="122" cy="52" r="2.5" fill="#38bdf8" />
-
-              {/* Pumping Arms */}
-              <polyline points="115,75 95,90 85,75" className="anim-part march-arm-l" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="115,75 135,90 148,75" className="anim-part march-arm-r" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-
-              {/* High Knee Drive (90° bend) */}
-              <g className="anim-part march-knee-group">
-                <polyline points="115,115 145,115 145,148" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="145" cy="115" r="4" fill="#fff" />
-                {/* Hip Flexor Glow */}
-                <circle cx="125" cy="115" r="6" fill="#f43f5e" filter="url(#muscleGlowFilter)" />
-              </g>
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 11: WALL SIT
-              Back flat against wall, 90° angles at hip and knee, isometric quad flame
-              ======================================================== */}
-          {animationType === 'wall_sit' && (
-            <g className="anim-group-wallsit">
-              {/* Supporting Wall */}
-              <rect x="45" y="35" width="8" height="135" fill="#475569" rx="3" />
-              <line x1="49" y1="35" x2="49" y2="170" stroke="#64748b" strokeWidth="1.5" />
-
-              {/* Back flat against wall */}
-              <circle cx="62" cy="62" r="11" fill="url(#bodyGrad)" />
-              <line x1="56" y1="73" x2="56" y2="120" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-
-              {/* Thighs Horizontal (90°) */}
-              <line x1="56" y1="120" x2="110" y2="120" stroke="url(#bodyGrad)" strokeWidth="9" strokeLinecap="round" />
-
-              {/* Shins Vertical to Floor (90°) */}
-              <line x1="110" y1="120" x2="110" y2="167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-              <path d="M 104,167 L 126,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Arms rested on thighs */}
-              <polyline points="56,88 95,115" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-
-              {/* Quadriceps Isometric Flame Glow */}
-              <ellipse cx="85" cy="118" rx="14" ry="5" fill="#f59e0b" className="anim-part wallsit-quad-flame" filter="url(#muscleGlowFilter)" />
-
-              {/* Knee Angle 90° Dot */}
-              <circle cx="110" cy="120" r="4" fill="#fff" />
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 12: SIT TO STAND (CHAIR SQUAT)
-              Chair guide, smooth hip hinge, heel drive to tall standing
-              ======================================================== */}
-          {animationType === 'sit_to_stand' && (
-            <g className="anim-group-sittostand">
+            <g className="anim-render-press">
               {/* Chair Frame */}
-              <path d="M 65,85 L 65,130 L 90,130 L 90,167 M 65,130 L 65,167" stroke="#64748b" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+              <rect x="92" y="126" width="56" height="6" rx="3" fill="#334155" />
+              <line x1="96" y1="132" x2="96" y2="167" stroke="#475569" strokeWidth="4" />
+              <line x1="144" y1="132" x2="144" y2="167" stroke="#475569" strokeWidth="4" />
 
+              {/* Vertical Drive Arrows */}
+              <path d="M 62,90 L 62,48" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="3 3" markerEnd="url(#cyanArrow)" />
+              <path d="M 178,90 L 178,48" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="3 3" markerEnd="url(#cyanArrow)" />
+              <text x="100" y="38" fill="#38bdf8" fontSize="10" fontWeight="bold">PRESS UP</text>
+
+              {/* Seated Legs and Torso (Stable posture) */}
+              <line x1="120" y1="126" x2="120" y2="76" stroke="url(#bodyBlueGrad)" strokeWidth="14" strokeLinecap="round" />
+              <circle cx="120" cy="58" r="11" fill="url(#skinGrad)" />
               {/* Grounded Feet */}
-              <path d="M 120,167 L 142,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
+              <line x1="104" y1="126" x2="98" y2="166" stroke="url(#tightsGrad)" strokeWidth="8" strokeLinecap="round" />
+              <line x1="136" y1="126" x2="142" y2="166" stroke="url(#tightsGrad)" strokeWidth="8" strokeLinecap="round" />
+              <rect x="90" y="163" width="14" height="5" rx="2.5" fill="#f8fafc" />
+              <rect x="136" y="163" width="14" height="5" rx="2.5" fill="#f8fafc" />
 
-              {/* Moving Body: Seated to Standing Transition */}
-              <g className="anim-part chair-person-group">
-                <circle cx="110" cy="62" r="11" fill="url(#bodyGrad)" />
-                <line x1="108" y1="73" x2="98" y2="125" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-                <polyline points="98,125 125,142 125,167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                <polyline points="108,88 135,88" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-                {/* Leg Drive Glow */}
-                <line x1="100" y1="126" x2="124" y2="142" stroke="url(#muscleGlowGrad)" strokeWidth="5" strokeLinecap="round" filter="url(#muscleGlowFilter)" />
+              {/* DYNAMIC OVERHEAD ARMS & WEIGHTS */}
+              <g className="anim-dynamic-press">
+                {/* Left Arm & Dumbbell */}
+                <polyline points="112,78 72,92 72,76" stroke="url(#skinGrad)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="62" y="72" width="20" height="8" rx="3" fill="url(#weightGrad)" stroke="#b45309" strokeWidth="1" />
+                <circle cx="72" cy="76" r="3" fill="#fff" />
+
+                {/* Right Arm & Dumbbell */}
+                <polyline points="128,78 168,92 168,76" stroke="url(#skinGrad)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="158" y="72" width="20" height="8" rx="3" fill="url(#weightGrad)" stroke="#b45309" strokeWidth="1" />
+                <circle cx="168" cy="76" r="3" fill="#fff" />
+
+                {/* Active Deltoid Muscle Glow */}
+                <circle cx="110" cy="78" r="5" fill="#f43f5e" filter="url(#activeGlow)" />
+                <circle cx="130" cy="78" r="5" fill="#f43f5e" filter="url(#activeGlow)" />
               </g>
+
+              <text x="45" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Seated on Chair • Zero Knee Weight</text>
             </g>
           )}
 
-          {/* ========================================================
-              EXERCISE 13: STANDING CALF RAISE
-              Balance support, lifting high onto balls of feet, calf contraction
-              ======================================================== */}
+          {/* =========================================================================
+              EXERCISE 5: ROW (Hinged side-view pulling weights to ribs)
+              ========================================================================= */}
+          {animationType === 'row' && (
+            <g className="anim-render-row">
+              {/* Pull Path Arrow */}
+              <path d="M 148,136 L 148,98" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="3 3" markerEnd="url(#cyanArrow)" />
+              <text x="158" y="106" fill="#38bdf8" fontSize="10" fontWeight="bold">DRIVE ELBOWS</text>
+
+              {/* Legs (Soft straight legs with zero knee strain) */}
+              <line x1="88" y1="166" x2="102" y2="128" stroke="url(#tightsGrad)" strokeWidth="9" strokeLinecap="round" />
+              <rect x="80" y="163" width="16" height="5" rx="2.5" fill="#f8fafc" />
+
+              {/* Flat Back Torso Hinge (45 degrees) */}
+              <line x1="102" y1="128" x2="145" y2="92" stroke="url(#bodyBlueGrad)" strokeWidth="13" strokeLinecap="round" />
+              <circle cx="156" cy="80" r="10.5" fill="url(#skinGrad)" />
+
+              {/* DYNAMIC ROWING ARMS & WEIGHTS */}
+              <g className="anim-dynamic-row">
+                {/* Arm pulling back */}
+                <polyline points="140,96 142,122 148,122" stroke="url(#skinGrad)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                {/* Dumbbell / Water Bottle */}
+                <rect x="138" y="118" width="20" height="8" rx="3" fill="url(#weightGrad)" stroke="#b45309" strokeWidth="1" />
+                {/* Back Muscle Contraction Glow */}
+                <circle cx="132" cy="100" r="7" fill="#f43f5e" filter="url(#activeGlow)" />
+              </g>
+
+              <text x="45" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Flat Back • Squeeze Shoulder Blades</text>
+            </g>
+          )}
+
+          {/* =========================================================================
+              EXERCISE 6: DEAD BUG (Supine floor view, zero knee compression)
+              ========================================================================= */}
+          {animationType === 'dead_bug' && (
+            <g className="anim-render-deadbug">
+              {/* Flat Spine on Mat */}
+              <line x1="85" y1="152" x2="145" y2="152" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+              <circle cx="72" cy="150" r="10.5" fill="url(#skinGrad)" />
+
+              {/* Core Activation Center */}
+              <circle cx="115" cy="148" r="8" fill="#f43f5e" filter="url(#activeGlow)" />
+              <circle cx="115" cy="148" r="4" fill="#fef08a" />
+              <text x="96" y="132" fill="#38bdf8" fontSize="9" fontWeight="bold">TIGHT CORE</text>
+
+              {/* Stationary Support Limbs (Left arm + Right knee in tabletop) */}
+              <line x1="102" y1="148" x2="102" y2="98" stroke="url(#skinGrad)" strokeWidth="5.5" strokeLinecap="round" opacity="0.6" />
+              <polyline points="135,148 135,115 156,115" stroke="url(#tightsGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
+
+              {/* DYNAMIC EXTENDING OPPOSITE ARM */}
+              <g className="anim-dynamic-deadbug-arm">
+                <line x1="110" y1="148" x2="110" y2="95" stroke="url(#skinGrad)" strokeWidth="6" strokeLinecap="round" />
+                <circle cx="110" cy="92" r="3.5" fill="#f8fafc" />
+              </g>
+
+              {/* DYNAMIC EXTENDING OPPOSITE LEG */}
+              <g className="anim-dynamic-deadbug-leg">
+                <polyline points="140,148 140,115 168,115" stroke="url(#bodyBlueGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="168" y="112" width="10" height="5" rx="2" fill="#f8fafc" />
+              </g>
+
+              <text x="45" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Back Glued to Floor • Zero Knee Shear</text>
+            </g>
+          )}
+
+          {/* =========================================================================
+              EXERCISE 7: ELEVATED FOREARM PLANK
+              ========================================================================= */}
+          {animationType === 'plank' && (
+            <g className="anim-render-plank">
+              {/* Elevated Counter */}
+              <rect x="180" y="105" width="22" height="65" rx="3" fill="#334155" stroke="#475569" strokeWidth="1.5" />
+              <text x="165" y="98" fill="#94a3b8" fontSize="9">Counter / Desk</text>
+
+              {/* Feet Pinned */}
+              <circle cx="55" cy="165" r="5" fill="#f8fafc" />
+
+              {/* Rigid Straight Diagonal Plank */}
+              <line x1="55" y1="165" x2="110" y2="140" stroke="url(#tightsGrad)" strokeWidth="10" strokeLinecap="round" />
+              <line x1="110" y1="140" x2="165" y2="118" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+              <circle cx="174" cy="112" r="10.5" fill="url(#skinGrad)" />
+
+              {/* Forearms resting flat on elevated surface */}
+              <line x1="165" y1="122" x2="182" y2="122" stroke="url(#skinGrad)" strokeWidth="6" strokeLinecap="round" />
+
+              {/* Core Pulse Activation */}
+              <circle cx="118" cy="136" r="9" fill="#f43f5e" className="anim-dynamic-plank" filter="url(#activeGlow)" />
+              <circle cx="118" cy="136" r="4" fill="#fef08a" />
+
+              <text x="50" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Straight Line • Squeeze Glutes & Abs</text>
+            </g>
+          )}
+
+          {/* =========================================================================
+              EXERCISE 8: STRAIGHT-LEG CALF RAISE
+              ========================================================================= */}
           {animationType === 'calf_raise' && (
-            <g className="anim-group-calfraise">
-              {/* Wall / Balance Bar */}
-              <line x1="60" y1="65" x2="60" y2="167" stroke="#475569" strokeWidth="3" />
+            <g className="anim-render-calf">
+              {/* Support Wall on Left */}
+              <line x1="65" y1="50" x2="65" y2="167" stroke="#475569" strokeWidth="3" />
+              <text x="45" y="44" fill="#94a3b8" fontSize="9">Wall Guide</text>
 
-              {/* Upward Elevation Guide Arrows */}
-              <line x1="140" y1="165" x2="140" y2="145" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" opacity="0.6" markerEnd="url(#arrowHead)" />
+              {/* Vertical Lift Arrow */}
+              <path d="M 152,145 L 152,118" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="3 3" markerEnd="url(#cyanArrow)" />
+              <text x="160" y="128" fill="#38bdf8" fontSize="10" fontWeight="bold">RISE ON TOES</text>
 
-              {/* Tall Standing Body (Pivoting onto balls of feet) */}
-              <g className="anim-part calf-body-elevate">
-                <circle cx="115" cy="55" r="11" fill="url(#bodyGrad)" />
-                <line x1="115" y1="66" x2="115" y2="115" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-                <line x1="115" y1="80" x2="60" y2="80" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-                {/* Standing Legs */}
-                <line x1="115" y1="115" x2="115" y2="155" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-                {/* Active Foot on Ball of Foot */}
-                <line x1="115" y1="155" x2="125" y2="167" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-                {/* Gastrocnemius Calf Muscle Glow */}
-                <ellipse cx="112" cy="138" rx="6" ry="12" fill="#f43f5e" className="anim-part calf-muscle-glow" filter="url(#muscleGlowFilter)" />
+              {/* DYNAMIC LIFTING BODY: Raising high on balls of feet */}
+              <g className="anim-dynamic-calf">
+                {/* Head */}
+                <circle cx="120" cy="55" r="11" fill="url(#skinGrad)" />
+                {/* Torso */}
+                <line x1="120" y1="66" x2="120" y2="115" stroke="url(#bodyBlueGrad)" strokeWidth="13" strokeLinecap="round" />
+                {/* Arm resting on wall for balance */}
+                <polyline points="120,78 95,84 66,84" stroke="url(#skinGrad)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+
+                {/* Straight Legs (Zero knee bending) */}
+                <line x1="120" y1="115" x2="120" y2="154" stroke="url(#tightsGrad)" strokeWidth="9" strokeLinecap="round" />
+
+                {/* Active Calf Muscle Contraction Glow */}
+                <circle cx="123" cy="138" r="7" fill="#f43f5e" filter="url(#activeGlow)" />
+
+                {/* Athletic Shoe Rising */}
+                <rect x="114" y="152" width="16" height="6" rx="3" fill="#f8fafc" />
+                <rect x="116" y="153" width="12" height="4" rx="2" fill="#38bdf8" />
               </g>
+
+              {/* Ground Pivot Reference */}
+              <ellipse cx="122" cy="166" rx="8" ry="2" fill="#38bdf8" opacity="0.4" />
+              <text x="45" y="184" fill="#38bdf8" fontSize="9" fontWeight="bold">✓ Straight Knees • Slow Calf Squeeze</text>
             </g>
           )}
 
-          {/* ========================================================
-              EXERCISE 14: STANDING / SIDE-LYING LEG RAISE
-              ======================================================== */}
-          {(animationType === 'side_raise' || animationType === 'side_lying_raise') && (
-            <g className="anim-group-sideraise">
-              <line x1="60" y1="65" x2="60" y2="167" stroke="#475569" strokeWidth="3" />
-              {/* Standing Base Leg */}
-              <line x1="105" y1="115" x2="105" y2="167" stroke="url(#depthGrad)" strokeWidth="8" strokeLinecap="round" />
-              <path d="M 98,167 L 118,167 Z" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-
-              {/* Torso & Head */}
-              <line x1="105" y1="65" x2="105" y2="115" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="105" cy="52" r="11" fill="url(#bodyGrad)" />
-              <line x1="105" y1="75" x2="60" y2="75" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
-
-              {/* Lateral Abducting Leg (Lifting 45° to the side) */}
-              <g className="anim-part abduct-leg-group">
-                <line x1="105" y1="115" x2="155" y2="148" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-                <circle cx="155" cy="148" r="4" fill="#38bdf8" />
-                {/* Glute Medius Glow */}
-                <circle cx="108" cy="115" r="7" fill="#f43f5e" filter="url(#muscleGlowFilter)" />
-              </g>
-            </g>
-          )}
-
-          {/* ========================================================
-              EXERCISE 15: REST / DEEP BREATHING RECOVERY
-              ======================================================== */}
+          {/* =========================================================================
+              EXERCISE 9: REST & BREATHING RECOVERY
+              ========================================================================= */}
           {animationType === 'rest' && (
-            <g className="anim-group-rest">
-              <circle cx="120" cy="65" r="13" fill="url(#bodyGrad)" />
-              <line x1="120" y1="78" x2="120" y2="125" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              {/* Hands rested over lower ribs */}
-              <polyline points="120,95 105,108 120,112" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="120,95 135,108 120,112" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <line x1="120" y1="125" x2="105" y2="167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-              <line x1="120" y1="125" x2="135" y2="167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" />
-              {/* Expanding Diaphragmatic Breath Rings */}
-              <circle cx="120" cy="100" r="18" fill="none" stroke="#10b981" strokeWidth="2" opacity="0.7" className="anim-part breath-pulse-1" />
-              <circle cx="120" cy="100" r="28" fill="none" stroke="#38bdf8" strokeWidth="1.5" opacity="0.4" className="anim-part breath-pulse-2" />
+            <g className="anim-render-rest">
+              <circle cx="120" cy="62" r="12" fill="url(#skinGrad)" />
+              <line x1="120" y1="74" x2="120" y2="125" stroke="url(#bodyBlueGrad)" strokeWidth="14" strokeLinecap="round" />
+              
+              {/* Hands resting peacefully on lower belly */}
+              <polyline points="120,85 102,105 116,112" stroke="url(#skinGrad)" strokeWidth="5" strokeLinecap="round" />
+              <polyline points="120,85 138,105 124,112" stroke="url(#skinGrad)" strokeWidth="5" strokeLinecap="round" />
+
+              {/* Calming expanding aura */}
+              <circle cx="120" cy="105" r="16" fill="#38bdf8" opacity="0.3" className="anim-dynamic-breath" filter="url(#activeGlow)" />
+
+              <text x="65" y="152" fill="#38bdf8" fontSize="11" fontWeight="bold">DEEP BELLY BREATHING</text>
+              <text x="60" y="184" fill="#94a3b8" fontSize="9">Inhale 4s • Hold 2s • Exhale 4s</text>
             </g>
           )}
 
-          {/* ========================================================
-              FALLBACK / GENERIC EXERCISE
-              ======================================================== */}
-          {!['squat', 'sumo_squat', 'squat_reach', 'bridge', 'lunge', 'pushup', 'overhead_press', 'row', 'bird_dog', 'dead_bug', 'plank', 'marching', 'knee_raise', 'climber', 'knee_elbow', 'wall_sit', 'sit_to_stand', 'calf_raise', 'side_raise', 'side_lying_raise', 'rest'].includes(animationType) && (
-            <g className="anim-group-generic">
-              <circle cx="120" cy="55" r="11" fill="url(#bodyGrad)" />
-              <line x1="120" y1="66" x2="120" y2="115" stroke="url(#bodyGrad)" strokeWidth="10" strokeLinecap="round" />
-              <polyline points="120,80 95,70 85,95" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="120,80 145,70 155,95" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="120,115 105,140 100,167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="120,115 135,140 140,167" stroke="url(#bodyGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Fallback / Other Moves */}
+          {!['bridge', 'side_lying_raise', 'pushup', 'overhead_press', 'row', 'dead_bug', 'plank', 'calf_raise', 'rest'].includes(animationType) && (
+            <g className="anim-render-generic">
+              <circle cx="120" cy="55" r="11" fill="url(#skinGrad)" />
+              <line x1="120" y1="66" x2="120" y2="115" stroke="url(#bodyBlueGrad)" strokeWidth="12" strokeLinecap="round" />
+              <polyline points="120,80 95,70 85,95" stroke="url(#skinGrad)" strokeWidth="5" strokeLinecap="round" />
+              <polyline points="120,80 145,70 155,95" stroke="url(#skinGrad)" strokeWidth="5" strokeLinecap="round" />
+              <polyline points="120,115 105,140 100,166" stroke="url(#tightsGrad)" strokeWidth="8" strokeLinecap="round" />
+              <polyline points="120,115 135,140 140,166" stroke="url(#tightsGrad)" strokeWidth="8" strokeLinecap="round" />
+              <text x="80" y="184" fill="#38bdf8" fontSize="9">Knee-Safe Motion Form</text>
             </g>
           )}
         </svg>
 
-        {/* Live Cadence & Phase Pill synced above bottom */}
+        {/* Live Cadence / Phase Subtitle Pill */}
         {showGuide && (
           <div className="anim-phase-badge">
-            <span className="phase-text">{guide.cadence}</span>
+            <span className="phase-text">
+              {viewMode === 'start' 
+                ? '📸 Step 1: Starting Position' 
+                : viewMode === 'peak' 
+                ? '📸 Step 2: Peak Contraction' 
+                : guide.cadence
+              }
+            </span>
           </div>
         )}
       </div>
 
-      {/* Target Muscle Tag */}
-      <div className="anim-target-row">
+      {/* Clarity Controls Bar: Allows User to Switch between Live Loop vs Step 1 vs Step 2 */}
+      <div className="anim-clarity-toolbar" style={{ width: size, maxWidth: '100%', marginTop: '6px' }}>
+        <div className="anim-view-mode-group">
+          <button
+            type="button"
+            className={`btn-clarity-pill ${viewMode === 'loop' ? 'active' : ''}`}
+            onClick={() => setViewMode('loop')}
+            title="Watch continuous exercise motion"
+          >
+            <Play size={10} />
+            <span>Motion</span>
+          </button>
+
+          <button
+            type="button"
+            className={`btn-clarity-pill ${viewMode === 'start' ? 'active' : ''}`}
+            onClick={() => setViewMode('start')}
+            title="Inspect starting body setup"
+          >
+            <Eye size={10} />
+            <span>1. Start</span>
+          </button>
+
+          <button
+            type="button"
+            className={`btn-clarity-pill ${viewMode === 'peak' ? 'active' : ''}`}
+            onClick={() => setViewMode('peak')}
+            title="Inspect top / target position"
+          >
+            <Zap size={10} />
+            <span>2. Peak</span>
+          </button>
+        </div>
+
+        {viewMode === 'loop' && (
+          <button
+            type="button"
+            className={`btn-slow-mo ${isSlowMo ? 'active' : ''}`}
+            onClick={() => setIsSlowMo(!isSlowMo)}
+            title="Toggle 0.5x slow-motion view"
+          >
+            {isSlowMo ? '1.0x Normal' : '0.5x Slow'}
+          </button>
+        )}
+      </div>
+
+      {/* Target Muscle & Knee Safety Tag */}
+      <div className="anim-target-row" style={{ width: size, maxWidth: '100%' }}>
         <span className="anim-target-pill">
           <Flame size={12} className="text-amber-400" />
-          <span>Active: {guide.muscles}</span>
+          <span>{guide.muscles.split('(')[0].trim()}</span>
         </span>
 
         {showFormBreakdown && (
@@ -830,22 +878,30 @@ export const ExerciseAnimation = ({
             type="button" 
             className="btn-toggle-guide"
             onClick={() => setIsGuideOpen(!isGuideOpen)}
-            title="View proper form steps & cues"
+            title="View clear 1-2-3 step instructions"
           >
-            <Info size={13} />
-            <span>{isGuideOpen ? 'Hide Form Cues' : 'Form Guide (1-2-3)'}</span>
-            {isGuideOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            <Info size={12} />
+            <span>{isGuideOpen ? 'Hide' : '1-2-3 Form'}</span>
+            {isGuideOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
         )}
       </div>
 
-      {/* Step-by-Step Proper Form Breakdown Drawer */}
+      {/* Knee Benefit Banner if applicable */}
+      {guide.kneeBenefit && (
+        <div className="anim-knee-benefit-pill" style={{ width: size, maxWidth: '100%' }}>
+          <ShieldCheck size={12} className="text-emerald-400 flex-shrink-0" />
+          <span>{guide.kneeBenefit}</span>
+        </div>
+      )}
+
+      {/* Step-by-Step Clear Breakdown Drawer */}
       {showFormBreakdown && isGuideOpen && (
-        <div className="exercise-form-drawer">
+        <div className="exercise-form-drawer" style={{ width: '100%', maxWidth: '340px' }}>
           <div className="form-step-item">
             <div className="step-num-badge">1</div>
             <div className="step-content">
-              <strong>Stance & Setup:</strong>
+              <strong>Starting Setup:</strong>
               <span>{guide.setup}</span>
             </div>
           </div>

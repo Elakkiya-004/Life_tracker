@@ -22,7 +22,8 @@ import {
   Utensils,
   Dumbbell,
   Moon,
-  Droplets
+  Droplets,
+  FlaskConical
 } from 'lucide-react';
 import { usePwa } from '../../context/PwaContext';
 
@@ -54,6 +55,7 @@ export const Sidebar = () => {
     { id: 'exercise', path: '/exercise', label: 'Exercise & Workout', icon: Dumbbell, badge: '6-Day' },
     { id: 'soups', path: '/soups', label: 'Night Diet Soups', icon: Moon, badge: '20' },
     { id: 'juices', path: '/juices', label: 'Fresh Diet Juices', icon: Droplets, badge: '20' },
+    { id: 'product-analyser', path: '/product-analyser', label: 'Product Analyser', icon: FlaskConical, badge: 'AI' },
     { id: 'roadmap', path: '/roadmap', label: 'Career Roadmap', icon: Compass, badge: `${roadmapCompletionPercent}%` },
     { id: 'watchlists', path: '/mcu', label: 'MCU Watchlist', icon: Film, badge: `${marvelProgressPercent}%` },
     { id: 'finance', path: '/finance', label: 'Finance & Budget', icon: Wallet },
@@ -61,7 +63,7 @@ export const Sidebar = () => {
     { id: 'settings', path: '/settings', label: 'Settings & Cloud', icon: Settings },
   ];
 
-  const navItems = allNavItems.filter(item => item.id === 'admin' || isMenuVisible(item.id === 'soups' || item.id === 'juices' || item.id === 'exercise' ? 'protocol' : item.id));
+  const navItems = allNavItems.filter(item => item.id === 'admin' || isMenuVisible(['soups', 'juices', 'exercise', 'product-analyser'].includes(item.id) ? 'protocol' : item.id));
 
   const getInitials = (name = '') => {
     const parts = name.trim().split(' ');

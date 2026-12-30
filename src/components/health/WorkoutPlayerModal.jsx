@@ -16,10 +16,12 @@ import {
   Info,
   ShieldCheck,
   ChevronRight,
-  Heart
+  Heart,
+  CheckSquare
 } from 'lucide-react';
 import { ExerciseAnimation } from './ExerciseAnimation';
 import { soundEffects } from '../../services/workoutPlanData';
+import { useApp } from '../../context/AppContext';
 
 export const WorkoutPlayerModal = ({ 
   isOpen, 
@@ -46,9 +48,40 @@ export const WorkoutPlayerModal = ({
   // Completion Form State
   const [rating, setRating] = useState(5);
   const [userNotes, setUserNotes] = useState('');
+  const [hasAutoLogged, setHasAutoLogged] = useState(false);
+  const [savedRecord, setSavedRecord] = useState(null);
+
+  const { setActiveTab, todayStr } = useApp();
 
   const currentExercise = exercises[currentExerciseIndex] || exercises[0];
   const nextExercise = exercises[currentExerciseIndex + 1] || (currentRound === 1 ? exercises[0] : null);
+
+  // Auto-finalize workout & trigger habit ticking
+  const finalizeWorkout = (forcedMinutes = null) => {
+    if (hasAutoLogged && savedRecord) return savedRecord;
+    const minutesTrained = forcedMinutes || Math.max(1, Math.round(totalTimeElapsed / 60));
+    const estimatedKcal = Math.round(minutesTrained * 6.5);
+
+    const record = {
+      id: `workout-${Date.now()}`,
+      date: new Date().toISOString(),
+      dateStr: todayStr || new Date().toISOString().split('T')[0],
+      dayId: dayPlan.id,
+      dayTitle: dayPlan.title,
+      dayName: dayPlan.name,
+      progressionWeek: progression?.week || 3,
+      durationMinutes: minutesTrained,
+      caloriesBurned: estimatedKcal,
+      roundsCompleted: currentRound,
+      rating,
+      notes: userNotes || 'Completed low-impact session',
+    };
+
+    if (onWorkoutComplete) onWorkoutComplete(record);
+    setHasAutoLogged(true);
+    setSavedRecord(record);
+    return record;
+  };
 
   // Play sound wrapper
   const triggerSound = (action) => {
@@ -144,11 +177,22 @@ export const WorkoutPlayerModal = ({
       try {
         confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
       } catch {}
+      // Automatically log session & tick habit in Daily Habits
+      finalizeWorkout(20);
     }
   };
 
   // Skip Current Phase Button
   const handleSkipPhase = () => {
+    if (phase === 'cooldown') {
+      setPhase('finished');
+      triggerSound('victory');
+      try {
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
+      } catch {}
+      finalizeWorkout(Math.max(1, Math.round(totalTimeElapsed / 60)));
+      return;
+    }
     handlePhaseTransition();
   };
 
@@ -170,25 +214,17 @@ export const WorkoutPlayerModal = ({
 
   // Finish & Save Record
   const handleSaveAndClose = () => {
-    const minutesTrained = Math.max(1, Math.round(totalTimeElapsed / 60));
-    const estimatedKcal = Math.round(minutesTrained * 6.5); // ~130 kcal for 20 mins
-
-    const record = {
-      id: `workout-${Date.now()}`,
-      date: new Date().toISOString(),
-      dateStr: new Date().toLocaleDateString('en-GB'),
-      dayId: dayPlan.id,
-      dayTitle: dayPlan.title,
-      progressionWeek: progression?.week || 3,
-      durationMinutes: minutesTrained,
-      caloriesBurned: estimatedKcal,
-      roundsCompleted: currentRound,
-      rating,
-      notes: userNotes,
-    };
-
-    if (onWorkoutComplete) onWorkoutComplete(record);
+    finalizeWorkout();
     onClose();
+  };
+
+  // View in Daily Habits
+  const handleViewInHabits = () => {
+    finalizeWorkout();
+    onClose();
+    if (setActiveTab) {
+      setActiveTab('habits');
+    }
   };
 
   // Progress percentage of current interval
@@ -362,25 +398,31 @@ export const WorkoutPlayerModal = ({
               paddingBottom: '2.5rem'
             }}
           >
-            <div className="complete-hero-circle">
-              <Award size={48} className="text-primary" />
+            {/* Successfully Completed Status Banner */}
+            <div className="workout-complete-success-box">
+              <div className="wcsb-icon-ring">
+                <CheckCircle2 size={36} className="text-emerald-400" />
+              </div>
+              <div className="wcsb-badge-row">
+                <span className="badge badge-success">✓ STATUS: SUCCESSFULLY COMPLETED</span>
+                <span className="badge badge-primary">AUTOMATICALLY TICKED IN DAILY HABITS</span>
+              </div>
+              <h2 className="complete-heading">Workout Finished & Habit Ticked! 🎉</h2>
+              <p className="complete-sub">
+                Your 20-minute <strong>{dayPlan.title}</strong> session has been completed, logged to your workout history, and automatically marked as done (✓) in today's Daily Habits.
+              </p>
             </div>
-
-            <h2 className="complete-heading">Workout Crushed! 🎉</h2>
-            <p className="complete-sub">
-              You completed your 20-minute {dayPlan.title} session with full low-impact discipline.
-            </p>
 
             {/* Stats Overview */}
             <div className="complete-stats-grid">
               <div className="comp-stat card">
                 <Clock size={18} className="text-primary" />
-                <span className="cs-val">{Math.max(1, Math.round(totalTimeElapsed / 60))} <small>min</small></span>
+                <span className="cs-val">{savedRecord?.durationMinutes || Math.max(1, Math.round(totalTimeElapsed / 60))} <small>min</small></span>
                 <span className="cs-lbl">Total Time</span>
               </div>
               <div className="comp-stat card">
                 <Flame size={18} className="text-amber" />
-                <span className="cs-val">~{Math.max(15, Math.round(Math.max(1, Math.round(totalTimeElapsed / 60)) * 6.5))} <small>kcal</small></span>
+                <span className="cs-val">~{savedRecord?.caloriesBurned || Math.max(15, Math.round(Math.max(1, Math.round(totalTimeElapsed / 60)) * 6.5))} <small>kcal</small></span>
                 <span className="cs-lbl">Est. Calorie Burn</span>
               </div>
               <div className="comp-stat card">
@@ -411,20 +453,32 @@ export const WorkoutPlayerModal = ({
 
               <textarea
                 className="calc-input comp-notes"
-                placeholder="Optional notes (e.g. Legs felt stronger on squats, used chair for lunges)..."
+                placeholder="Optional notes (e.g. Legs felt stronger, knee pain stayed calm)..."
                 rows={2}
                 value={userNotes}
                 onChange={(e) => setUserNotes(e.target.value)}
               />
 
-              <button
-                type="button"
-                className="btn btn-primary w-full btn-save-workout"
-                onClick={handleSaveAndClose}
-              >
-                <CheckCircle2 size={18} />
-                <span>Save to My Workout Records</span>
-              </button>
+              <div className="complete-action-buttons-grid">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-view-habits"
+                  onClick={handleViewInHabits}
+                  title="Switch directly to Daily Habits to view your checkmark"
+                >
+                  <CheckSquare size={16} />
+                  <span>View in Daily Habits</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-primary btn-save-workout"
+                  onClick={handleSaveAndClose}
+                >
+                  <CheckCircle2 size={16} />
+                  <span>Save & Close</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

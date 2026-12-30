@@ -70,6 +70,8 @@ const PATH_TO_TAB = {
   '/workout': 'exercise',
   '/workouts': 'exercise',
   '/fitness': 'exercise',
+  '/product-analyser': 'product-analyser',
+  '/product-analyzer': 'product-analyser',
   '/roadmap': 'roadmap',
   '/career': 'roadmap',
   '/mcu': 'watchlists',
@@ -96,6 +98,8 @@ const TAB_TO_PATH = {
   'workout': '/exercise',
   'workouts': '/exercise',
   'fitness': '/exercise',
+  'product-analyser': '/product-analyser',
+  'product-analyzer': '/product-analyser',
   'roadmap': '/roadmap',
   'career': '/roadmap',
   'watchlists': '/mcu',
@@ -861,8 +865,9 @@ export const AppProvider = ({ children }) => {
 
   const addHabit = (habitData) => {
     if (!habitData || !habitData.name) return;
+    const initialCompleted = Array.isArray(habitData.completedDates) ? habitData.completedDates : [];
     const newHabit = {
-      id: `h-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      id: habitData.id || `h-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       name: habitData.name.trim(),
       category: habitData.category || 'Morning',
       timeOfDay: habitData.timeOfDay || 'Morning',
@@ -870,8 +875,8 @@ export const AppProvider = ({ children }) => {
       color: habitData.color || '#f59e0b',
       frequency: habitData.frequency || 'daily',
       targetDays: habitData.targetDays || 7,
-      completedDates: [],
-      streak: 0,
+      completedDates: initialCompleted,
+      streak: habitData.streak || (initialCompleted.length > 0 ? 1 : 0),
       createdAt: new Date().toISOString(),
     };
     setHabits(prevHabits => {
@@ -884,6 +889,86 @@ export const AppProvider = ({ children }) => {
       return updated;
     });
   };
+
+  // Direct sync & auto-tick exercise session into Daily Habits
+  const logWorkoutToDailyHabits = useCallback((workoutInfo = {}) => {
+    const today = todayStr;
+    const workoutTitle = workoutInfo.dayTitle || workoutInfo.title || 'Low-Impact Workout';
+    const dayName = workoutInfo.dayName || '';
+    const minutes = workoutInfo.durationMinutes || 20;
+
+    let matchedHabitName = '';
+
+    setHabits(prevHabits => {
+      const currentList = Array.isArray(prevHabits) ? [...prevHabits] : [];
+      
+      // Keywords that signify an exercise or workout habit
+      const exerciseKeywords = ['exercise', 'workout', 'fitness', 'gym', 'training', 'cardio', 'walk', 'stretch', 'physique', 'mobility', 'squat', 'bridge'];
+      
+      // Look for existing habit matching exercise keywords or current day's title
+      const existingIndex = currentList.findIndex(h => {
+        if (!h || !h.name) return false;
+        const nameLower = h.name.toLowerCase();
+        const catLower = (h.category || '').toLowerCase();
+        
+        const matchesKeyword = exerciseKeywords.some(kw => nameLower.includes(kw));
+        const matchesCategory = ['workout', 'fitness', 'health', 'exercise'].includes(catLower);
+        const matchesTitle = workoutTitle && nameLower.includes(workoutTitle.toLowerCase());
+        const matchesDay = dayName && nameLower.includes(dayName.toLowerCase());
+        
+        return matchesKeyword || (matchesCategory && (nameLower.includes('daily') || nameLower.includes('routine'))) || matchesTitle || matchesDay;
+      });
+
+      let updatedList = [];
+      if (existingIndex >= 0) {
+        const target = currentList[existingIndex];
+        matchedHabitName = target.name;
+        const currentDates = Array.isArray(target.completedDates) ? target.completedDates : [];
+        const isAlreadyDone = currentDates.includes(today);
+        
+        const newDates = isAlreadyDone ? currentDates : [...currentDates, today];
+        const newStreak = isAlreadyDone ? (target.streak || 1) : Math.max(1, (target.streak || 0) + 1);
+        
+        currentList[existingIndex] = {
+          ...target,
+          completedDates: newDates,
+          streak: newStreak,
+        };
+        updatedList = currentList;
+      } else {
+        // Create a new dedicated Exercise habit for the user and immediately tick it!
+        matchedHabitName = `🏃 Daily Exercise: ${workoutTitle} (${minutes} min)`;
+        const newHabit = {
+          id: `h-workout-${Date.now()}`,
+          name: matchedHabitName,
+          category: 'Workout',
+          timeOfDay: 'Evening',
+          icon: 'Dumbbell',
+          color: '#10b981',
+          frequency: 'daily',
+          targetDays: 7,
+          completedDates: [today], // TICKED AUTOMATICALLY!
+          streak: 1,
+          createdAt: new Date().toISOString(),
+        };
+        updatedList = [newHabit, ...currentList];
+      }
+
+      setLocalData(STORAGE_KEYS.HABITS, updatedList);
+      syncTodayIntoDailyHistory(updatedList, today);
+      saveTodoListToDB(currentUserId, updatedList);
+      pushToCloud({ habits: updatedList, todos: updatedList });
+      return updatedList;
+    });
+
+    triggerCelebration();
+
+    return {
+      success: true,
+      habitName: matchedHabitName,
+      date: today,
+    };
+  }, [todayStr, currentUserId, pushToCloud, syncTodayIntoDailyHistory, triggerCelebration]);
 
   const updateHabit = (id, habitData) => {
     setHabits(prevHabits => {
@@ -1338,7 +1423,9 @@ export const AppProvider = ({ children }) => {
       pushToCloud({ workoutHistory: updated });
       return updated;
     });
-  }, [currentUserId, pushToCloud]);
+    // Automatically log & tick in Daily Habits
+    logWorkoutToDailyHabits(record);
+  }, [currentUserId, pushToCloud, logWorkoutToDailyHabits]);
 
   const deleteWorkoutRecord = useCallback((id) => {
     if (!id) return;
@@ -2266,6 +2353,7 @@ export const AppProvider = ({ children }) => {
         workoutHistory,
         addWorkoutRecord,
         deleteWorkoutRecord,
+        logWorkoutToDailyHabits,
       }}
     >
       {children}
